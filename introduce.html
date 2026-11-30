@@ -13,26 +13,30 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif-400-latin.woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261126b">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/pages/introduce.css?v=20261126z">
+<link rel="stylesheet" href="assets/pages/introduce.css?v=20261130b">
 <style>
-/* 星图生长：一次只讲一页，讲完缩成一颗星，下一页从星里展开 */
+/* 穿页：上一页向镜头冲过来并碎成星屑，下一页从深空里被推近 */
 .deck{position:fixed;inset:0;overflow:hidden;z-index:1}
 .slides-track{position:absolute;inset:0}
 .slide{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none}
 .slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:3}
 .slide.is-leaving{opacity:1;visibility:visible;pointer-events:none;z-index:2}
-.slide.is-active .slide-inner{animation:starBloom .9s cubic-bezier(.2,.72,.2,1) .18s both}
-.slide.is-leaving .slide-inner{animation:starCollapse .42s cubic-bezier(.4,0,.2,1) both}
-@keyframes starBloom{
-  from{opacity:0;transform:perspective(1400px) translateZ(-130px) scale(.968);filter:blur(6px)}
-  60%{filter:blur(0)}
-  to{opacity:1;transform:none;filter:none}
+.slide-inner{perspective:1200px;transform-style:preserve-3d}
+.reveal{transform:translateY(26px) translateZ(-70px) rotateX(-5deg)}
+.slide.is-active .slide-inner{animation:pageArrive .95s cubic-bezier(.16,.84,.24,1) .06s both}
+.slide.is-leaving .slide-inner{animation:pageDive .5s cubic-bezier(.4,0,.2,1) both}
+@keyframes pageArrive{
+  0%{opacity:0;transform:perspective(1600px) translateZ(-700px) scale(.8) rotateX(-8deg);filter:blur(16px)}
+  45%{opacity:1}
+  100%{opacity:1;transform:none;filter:none}
 }
-@keyframes starCollapse{
-  from{opacity:1;transform:none;filter:blur(0)}
-  to{opacity:0;transform:perspective(1400px) translateZ(-90px) scale(.955);filter:blur(8px)}
+@keyframes pageDive{
+  0%{opacity:1;transform:none;filter:blur(0)}
+  35%{opacity:.55}
+  100%{opacity:0;transform:perspective(1600px) translateZ(200px) scale(1.06) rotateX(4deg);filter:blur(16px)}
 }
-/* 换页瞬间：屏幕中间闪一下，像上一页缩成了一颗星 */
+/* 换页时屏幕中间炸开的星屑 */
+.burst{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:42}
 .star-pulse{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 26px 7px rgba(216,80,47,.75),0 0 90px 26px rgba(216,80,47,.22);opacity:0;pointer-events:none;z-index:45}
 .star-pulse.is-on{animation:starPulse .9s ease-out}
 @keyframes starPulse{
@@ -42,7 +46,8 @@
 }
 @media (prefers-reduced-motion:reduce){
   .slide.is-active .slide-inner,.slide.is-leaving .slide-inner{animation:none}
-  .star-pulse{display:none}
+  .reveal{transform:none}
+  .star-pulse,.burst{display:none}
 }
 </style>
 </head>
@@ -50,6 +55,7 @@
 
 <div class="grain" aria-hidden="true"></div>
 <div class="star-pulse" id="starPulse" aria-hidden="true"></div>
+<canvas class="burst" id="burst" aria-hidden="true"></canvas>
 
 <div class="deck" id="deck">
   <div class="sky" id="sky" aria-hidden="true">
@@ -401,7 +407,7 @@
       <div class="slide-inner">
         <p class="sec-kicker reveal">Eight things, one person</p>
         <h2 class="sec-title reveal" style="--d:.1s">作品<em>Selected Works</em></h2>
-        <div class="works-wall reveal" style="--d:.22s">
+        <div class="works-wall">
           <div class="ww-card" data-art="1">
             <span class="ww-art"><b>DIGITAL<br>FORM</b><em>A WORLD IN PROGRESS</em></span>
             <span class="ww-meta"><b>环 · Ring</b><i>世界观 · 生长中</i></span>
@@ -850,6 +856,70 @@
   var m = /^#s(\d+)$/.exec(location.hash);
   if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= total) index = n - 1; }
 
+  /* 换页星屑：上一页冲向镜头时炸开的一层粒子 */
+  var burstCv = document.getElementById('burst');
+  var bctx = burstCv ? burstCv.getContext('2d') : null;
+  var bparts = [], bRaf = 0, bT0 = 0, bCx = 0, bCy = 0;
+  function sizeBurst(){
+    if (!burstCv) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    burstCv.width = window.innerWidth * dpr;
+    burstCv.height = window.innerHeight * dpr;
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function fireBurst(){
+    if (!bctx || reduce) return;
+    var W = window.innerWidth, H = window.innerHeight;
+    bCx = W / 2; bCy = H * .48;
+    bparts.length = 0;
+    for (var i = 0; i < 170; i++){
+      var a = Math.random() * Math.PI * 2, sp = 140 + Math.random() * 780;
+      bparts.push({ x: bCx + (Math.random() - .5) * W * .14, y: bCy + (Math.random() - .5) * H * .18,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .62,
+        life: .65 + Math.random() * .5, t: 0, w: 1.2 + Math.random() * 1.4,
+        acc: Math.random() < .3 });
+    }
+    bT0 = performance.now();
+    if (!bRaf) bRaf = requestAnimationFrame(burstLoop);
+  }
+  function burstLoop(now){
+    var dt = Math.min(.05, (now - bT0) / 1000);
+    var W = window.innerWidth, H = window.innerHeight;
+    bctx.clearRect(0, 0, W, H);
+    bctx.globalCompositeOperation = 'lighter';
+    var age = (now - bT0) / 1000;
+    if (age < .6){
+      var rr = 26 + age * 1250, aa = (1 - age / .6) * .5;
+      bctx.strokeStyle = 'rgba(236,240,255,' + aa + ')';
+      bctx.lineWidth = 2;
+      bctx.beginPath(); bctx.arc(bCx, bCy, rr, 0, Math.PI * 2); bctx.stroke();
+      bctx.strokeStyle = 'rgba(216,80,47,' + (aa * .85) + ')';
+      bctx.lineWidth = 1;
+      bctx.beginPath(); bctx.arc(bCx, bCy, rr * 1.05, 0, Math.PI * 2); bctx.stroke();
+    }
+    var alive = false;
+    for (var i = 0; i < bparts.length; i++){
+      var p = bparts[i]; p.t += dt;
+      if (p.t > p.life) continue;
+      alive = true;
+      var k = p.t / p.life;
+      var x = p.x + p.vx * p.t * (1 - k * .35);
+      var y = p.y + p.vy * p.t * (1 - k * .35) + 70 * p.t * p.t;
+      var al = (1 - k) * (1 - k);
+      bctx.strokeStyle = p.acc ? 'rgba(216,80,47,' + (al * .95) + ')' : 'rgba(236,240,255,' + (al * .85) + ')';
+      bctx.lineWidth = p.w;
+      bctx.beginPath();
+      bctx.moveTo(x - p.vx * .04, y - p.vy * .04);
+      bctx.lineTo(x, y);
+      bctx.stroke();
+    }
+    bctx.globalCompositeOperation = 'source-over';
+    if (alive || age < .6) bRaf = requestAnimationFrame(burstLoop);
+    else { bctx.clearRect(0, 0, W, H); bRaf = 0; }
+  }
+  sizeBurst();
+  window.addEventListener('resize', sizeBurst);
+
   /* 结尾星图：22 个坐标绕成一圈，像一条走完的星路 */
   (function buildEndingMap(){
     var svg = document.getElementById('endingMap');
@@ -864,6 +934,7 @@
       var ln = document.createElementNS(NS, 'line');
       ln.setAttribute('x1', pts[j][0]); ln.setAttribute('y1', pts[j][1]);
       ln.setAttribute('x2', pts[j+1][0]); ln.setAttribute('y2', pts[j+1][1]);
+      ln.style.animationDelay = (0.25 + j * 0.035) + 's';
       svg.appendChild(ln);
     }
     for (var k = 0; k < count; k++){
@@ -871,6 +942,7 @@
       c.setAttribute('cx', pts[k][0]); c.setAttribute('cy', pts[k][1]);
       c.setAttribute('r', k === count - 1 ? 4 : 2);
       if (k === count - 1) c.setAttribute('class', 'key');
+      c.style.animationDelay = (0.35 + k * 0.045) + 's';
       svg.appendChild(c);
     }
   })();
@@ -900,6 +972,7 @@
     if (animate){
       var sp = document.getElementById('starPulse');
       if (sp){ sp.classList.remove('is-on'); void sp.offsetWidth; sp.classList.add('is-on'); }
+      fireBurst();
     }
     lastIndex = index;
     document.body.classList.toggle('is-ending', index === total - 1);

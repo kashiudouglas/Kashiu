@@ -292,6 +292,15 @@ html,body{margin:0;padding:0}
 /* 15 作品墙：把主页的作品视觉语言带进课堂版 */
 .works-wall{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,18px);margin-top:clamp(18px,2.6vh,30px)}
 .ww-card{display:flex;flex-direction:column;border:1px solid var(--line-soft);background:rgba(9,11,17,.55);overflow:hidden;transition:transform .4s var(--ease),border-color .4s var(--ease)}
+.slide.is-active .ww-card{animation:cardIn .75s cubic-bezier(.2,.72,.2,1) backwards;animation-delay:.52s}
+.slide.is-active .ww-card:nth-child(2){animation-delay:.56s}
+.slide.is-active .ww-card:nth-child(3){animation-delay:.6s}
+.slide.is-active .ww-card:nth-child(4){animation-delay:.64s}
+.slide.is-active .ww-card:nth-child(5){animation-delay:.68s}
+.slide.is-active .ww-card:nth-child(6){animation-delay:.72s}
+.slide.is-active .ww-card:nth-child(7){animation-delay:.76s}
+.slide.is-active .ww-card:nth-child(8){animation-delay:.8s}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) translateZ(-60px) rotateX(-4deg)}to{opacity:1;transform:none}}
 .ww-card:hover{transform:translateY(-3px);border-color:var(--line)}
 .ww-art{position:relative;display:flex;align-items:flex-end;padding:10px 12px;aspect-ratio:16/10;overflow:hidden;background:#191A1E}
 .ww-art b{position:relative;z-index:1;font-family:var(--sans);font-size:clamp(17px,2vw,27px);font-weight:600;line-height:.82;letter-spacing:-.07em;color:var(--paper)}
@@ -473,6 +482,10 @@ html,body{margin:0;padding:0}
 .ending-map line{stroke:rgba(216,80,47,.3);stroke-width:1;vector-effect:non-scaling-stroke}
 .ending-map circle{fill:rgba(234,240,255,.55)}
 .ending-map circle.key{fill:var(--accent)}
+.slide.is-active .ending-map line{stroke-dasharray:1200;stroke-dashoffset:1200;animation:mapDraw 1.5s ease-out .25s forwards}
+.slide.is-active .ending-map circle{opacity:0;animation:mapStar .55s ease-out forwards}
+@keyframes mapDraw{to{stroke-dashoffset:0}}
+@keyframes mapStar{to{opacity:1}}
 .ending .slide-inner{position:relative;z-index:1}
 .qr-card{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:3px}
 .qr-card img{width:64px;height:64px;display:block;image-rendering:pixelated}
