@@ -15,26 +15,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/pages/introduce.css?v=20261130b">
 <style>
-/* 穿页：上一页向镜头冲过来并碎成星屑，下一页从深空里被推近 */
-.deck{position:fixed;inset:0;overflow:hidden;z-index:1}
-.slides-track{position:absolute;inset:0}
-.slide{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none}
+/* 星轨航线：22 页沿一条缓慢上升的螺旋排开，翻页 = 镜头沿航线飞过去 */
+.deck{position:fixed;inset:0;overflow:hidden;z-index:1;perspective:1500px;perspective-origin:calc(50% + var(--px,0px)) calc(50% + var(--py,0px))}
+.slides-track{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.slide{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,visibility .55s}
 .slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:3}
-.slide.is-leaving{opacity:1;visibility:visible;pointer-events:none;z-index:2}
-.slide-inner{perspective:1200px;transform-style:preserve-3d}
-.reveal{transform:translateY(26px) translateZ(-70px) rotateX(-5deg)}
-.slide.is-active .slide-inner{animation:pageArrive .95s cubic-bezier(.16,.84,.24,1) .06s both}
-.slide.is-leaving .slide-inner{animation:pageDive .5s cubic-bezier(.4,0,.2,1) both}
-@keyframes pageArrive{
-  0%{opacity:0;transform:perspective(1600px) translateZ(-700px) scale(.8) rotateX(-8deg);filter:blur(16px)}
-  45%{opacity:1}
-  100%{opacity:1;transform:none;filter:none}
-}
-@keyframes pageDive{
-  0%{opacity:1;transform:none;filter:blur(0)}
-  35%{opacity:.55}
-  100%{opacity:0;transform:perspective(1600px) translateZ(200px) scale(1.06) rotateX(4deg);filter:blur(16px)}
-}
+.slide.is-leaving{opacity:0;visibility:visible;z-index:2;transition-duration:.4s}
+/* 航线上的星云：给空间一点空气 */
+.deck::before{content:"";position:absolute;inset:-25%;z-index:0;pointer-events:none;background:radial-gradient(38% 34% at 24% 30%,rgba(216,80,47,.13),transparent 70%),radial-gradient(44% 38% at 76% 70%,rgba(92,124,255,.10),transparent 72%),radial-gradient(30% 26% at 60% 18%,rgba(255,228,196,.05),transparent 70%);animation:nebulaDrift 24s ease-in-out infinite alternate}
+@keyframes nebulaDrift{0%{transform:translate3d(-1.5%,1%,0) scale(1)}100%{transform:translate3d(2%,-1.5%,0) scale(1.08)}}
 /* 换页时屏幕中间炸开的星屑 */
 .burst{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:42}
 .star-pulse{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 26px 7px rgba(216,80,47,.75),0 0 90px 26px rgba(216,80,47,.22);opacity:0;pointer-events:none;z-index:45}
@@ -45,8 +34,9 @@
   100%{opacity:0;transform:scale(3)}
 }
 @media (prefers-reduced-motion:reduce){
-  .slide.is-active .slide-inner,.slide.is-leaving .slide-inner{animation:none}
-  .reveal{transform:none}
+  .slides-track{transition:none!important}
+  .slide,.slide.is-active,.slide.is-leaving{transition:opacity .01s}
+  .deck::before{animation:none}
   .star-pulse,.burst{display:none}
 }
 </style>
@@ -655,9 +645,99 @@
   var index = 0;
   if (totalEl) totalEl.textContent = total;
 
+  var deckEl = track.parentNode;
+  deckEl.addEventListener('scroll', function(){ deckEl.scrollTop = 0; deckEl.scrollLeft = 0; }, {passive:true});
+
   var lastIndex = index;
   var skyNudge = null;
-  var flyTimer = null;
+
+  /* ---- 航线：22 页沿一条缓慢上升的螺旋排开，翻页 = 镜头沿航线飞行 ----
+     每一章有自己的飞行时长、缓动和倾角，避免所有页用同一种动效 */
+  var ROUTE_R = 1750, ROUTE_STEP = 0.245;
+  function routeMeta(i){
+    if (i === 0)  return { dur: 2.0,  ease: 'expo',  lift: 300,  spin: 2.4 };
+    if (i <= 3)   return { dur: 1.15, ease: 'inout', lift: -30,  spin: 1.5 };
+    if (i <= 12)  return { dur: 1.0,  ease: 'sine',  lift: 25,   spin: .7  };
+    if (i === 13) return { dur: 1.5,  ease: 'quint', lift: 10,   spin: 2.8 };
+    if (i === 14) return { dur: 1.35, ease: 'quart', lift: -50,  spin: 2.1 };
+    if (i === 15) return { dur: 1.95, ease: 'sine',  lift: -150, spin: 1.1 };
+    if (i === 16) return { dur: 1.65, ease: 'expo',  lift: 0,    spin: 3.2 };
+    if (i <= 18)  return { dur: 1.1,  ease: 'inout', lift: 45,   spin: 1.0 };
+    return          { dur: 2.2,  ease: 'quint', lift: -120, spin: 1.8 };
+  }
+  var route = slides.map(function(_, i){
+    var t = i * ROUTE_STEP, meta = routeMeta(i);
+    return {
+      x: Math.sin(t) * ROUTE_R,
+      z: Math.cos(t) * ROUTE_R - ROUTE_R,
+      y: Math.sin(i * .55) * 52 + meta.lift,
+      ry: -t * 180 / Math.PI,
+      rz: Math.sin(i * .43) * meta.spin,
+      dur: meta.dur, ease: meta.ease
+    };
+  });
+  slides.forEach(function(s, i){
+    var r = route[i];
+    s.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,' +
+      r.z.toFixed(1) + 'px) rotateY(' + r.ry.toFixed(2) + 'deg) rotateZ(' + r.rz.toFixed(2) + 'deg)';
+  });
+  /* 镜头用 JS 逐帧推，时长与缓动按章节换，飞的时候还能叠速度感 */
+  var EASE = {
+    expo:  function(t){ return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); },
+    quint: function(t){ return 1 - Math.pow(1 - t, 5); },
+    quart: function(t){ return 1 - Math.pow(1 - t, 4); },
+    inout: function(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+    sine:  function(t){ return -(Math.cos(Math.PI * t) - 1) / 2; }
+  };
+  var cam = { x: route[index].x, y: route[index].y, z: route[index].z, ry: route[index].ry, rz: route[index].rz };
+  function applyCam(){
+    track.style.transform = 'rotateZ(' + (-cam.rz).toFixed(2) + 'deg) rotateY(' + (-cam.ry).toFixed(2) +
+      'deg) translate3d(' + (-cam.x).toFixed(1) + 'px,' + (-cam.y).toFixed(1) + 'px,' +
+      (-cam.z).toFixed(1) + 'px)';
+  }
+  var camRaf = 0, camFrom = null, camTo = null, camDur = 0, camEase = null, camStart = 0;
+  function flyTo(i){
+    var target = route[i];
+    if (reduce || !cam){
+      cam.x = target.x; cam.y = target.y; cam.z = target.z; cam.ry = target.ry; cam.rz = target.rz;
+      applyCam(); return;
+    }
+    camFrom = { x: cam.x, y: cam.y, z: cam.z, ry: cam.ry, rz: cam.rz };
+    camTo = target;
+    camDur = target.dur * 1000;
+    camEase = EASE[target.ease] || EASE.inout;
+    camStart = 0;
+    if (camRaf) cancelAnimationFrame(camRaf);
+    camRaf = requestAnimationFrame(camStep);
+  }
+  function camStep(now){
+    if (!camStart) camStart = now;
+    var t = Math.min(1, (now - camStart) / camDur);
+    var k = camEase(t);
+    cam.x = camFrom.x + (camTo.x - camFrom.x) * k;
+    cam.y = camFrom.y + (camTo.y - camFrom.y) * k;
+    cam.z = camFrom.z + (camTo.z - camFrom.z) * k;
+    cam.ry = camFrom.ry + (camTo.ry - camFrom.ry) * k;
+    cam.rz = camFrom.rz + (camTo.rz - camFrom.rz) * k;
+    applyCam();
+    if (t < 1) camRaf = requestAnimationFrame(camStep);
+    else camRaf = 0;
+  }
+
+  /* 鼠标让镜头轻轻偏一点：静止时也有空间感 */
+  if (!reduce){
+    var px = 0, py = 0, tpx = 0, tpy = 0;
+    window.addEventListener('pointermove', function(e){
+      tpx = (e.clientX / window.innerWidth - .5) * 30;
+      tpy = (e.clientY / window.innerHeight - .5) * 20;
+    }, {passive:true});
+    (function lookAround(){
+      px += (tpx - px) * .06; py += (tpy - py) * .06;
+      document.getElementById('deck').style.setProperty('--px', px.toFixed(1) + 'px');
+      document.getElementById('deck').style.setProperty('--py', py.toFixed(1) + 'px');
+      requestAnimationFrame(lookAround);
+    })();
+  }
 
   /* 每页右上角的星座锚点：形状按页序固定，翻页时连线逐步画出 */
   (function(){
@@ -867,13 +947,16 @@
     burstCv.height = window.innerHeight * dpr;
     bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  function fireBurst(){
+  function fireBurst(travel){
     if (!bctx || reduce) return;
     var W = window.innerWidth, H = window.innerHeight;
     bCx = W / 2; bCy = H * .48;
+    var bias = (typeof travel === 'number') ? travel : null;
     bparts.length = 0;
     for (var i = 0; i < 170; i++){
-      var a = Math.random() * Math.PI * 2, sp = 140 + Math.random() * 780;
+      /* 星屑顺着这一页飞来的方向拉出去：每次换页的风向都不一样 */
+      var a = bias === null ? Math.random() * Math.PI * 2 : bias + (Math.random() - .5) * Math.PI * 1.6;
+      var sp = 150 + Math.random() * 820;
       bparts.push({ x: bCx + (Math.random() - .5) * W * .14, y: bCy + (Math.random() - .5) * H * .18,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .62,
         life: .65 + Math.random() * .5, t: 0, w: 1.2 + Math.random() * 1.4,
@@ -951,28 +1034,29 @@
 
   function render(animate){
     if (animate && skyNudge && index !== lastIndex) skyNudge(index > lastIndex ? 1 : -1);
-    var outgoing = null;
-    if (animate){
-      slides.forEach(function(s){
-        if (s !== slides[index] && s.classList.contains('is-active')) outgoing = s;
-      });
-    }
+    var leavingIndex = animate ? lastIndex : -1;
     slides.forEach(function(s, i){
       var on = i === index;
-      if (s !== outgoing) s.classList.remove('is-leaving');
       s.classList.toggle('is-active', on);
+      s.classList.toggle('is-leaving', animate && i === leavingIndex && !on);
       if ('inert' in s) s.inert = !on;
     });
-    if (outgoing){
-      outgoing.classList.add('is-leaving');
-      outgoing.classList.remove('is-active');
-      clearTimeout(flyTimer);
-      flyTimer = setTimeout(function(){ outgoing.classList.remove('is-leaving'); }, 700);
+    if (animate){
+      flyTo(index);
+    } else {
+      var r0 = route[index];
+      cam.x = r0.x; cam.y = r0.y; cam.z = r0.z; cam.ry = r0.ry; cam.rz = r0.rz;
+      applyCam();
     }
+    /* hash 跳转会顺手滚动容器，把镜头位置带偏，这里拉回来 */
+    var dk = document.getElementById('deck');
+    if (dk.scrollTop) dk.scrollTop = 0;
+    if (dk.scrollLeft) dk.scrollLeft = 0;
     if (animate){
       var sp = document.getElementById('starPulse');
       if (sp){ sp.classList.remove('is-on'); void sp.offsetWidth; sp.classList.add('is-on'); }
-      fireBurst();
+      var from = route[leavingIndex] || route[index], to = route[index];
+      fireBurst(Math.atan2(from.y - to.y, from.x - to.x));
     }
     lastIndex = index;
     document.body.classList.toggle('is-ending', index === total - 1);
