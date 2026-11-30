@@ -13,30 +13,43 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif-400-latin.woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261126b">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/pages/introduce.css?v=20261126y">
+<link rel="stylesheet" href="assets/pages/introduce.css?v=20261126z">
 <style>
-/* 3D 剧场模式：镜头在空间里移动、旋转、缩放 */
-.deck{perspective:1400px}
-.slides-track{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform-origin:0 0}
-.slide{position:absolute;left:0;top:0;transform-origin:50% 50%;opacity:.16;pointer-events:none;visibility:hidden;transition:opacity .9s ease,visibility 0s linear 1s}
-.slide.is-active{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .9s ease,visibility 0s}
-/* 飞行途中让空间里的其他页面浮现，避免转场时只剩星空 */
-.intro-body.is-flying .slide:not(.is-active){opacity:.38;visibility:visible;transition:opacity .45s ease,visibility 0s}
-.is-ending .slide{visibility:visible}
-.is-ending .slide:not(.is-active){opacity:.5}
-.is-ending .slide .reveal{opacity:1;transform:none}
-/* 镜头落位后，内容从轻微 3D 倾斜中归位 */
-.slide.is-landed .slide-inner{animation:arrive .8s cubic-bezier(.2,.72,.2,1) both}
-@keyframes arrive{
-  from{transform:perspective(1400px) rotateY(var(--ay,4deg)) scale(.975);opacity:.3}
-  to{transform:none;opacity:1}
+/* 星图生长：一次只讲一页，讲完缩成一颗星，下一页从星里展开 */
+.deck{position:fixed;inset:0;overflow:hidden;z-index:1}
+.slides-track{position:absolute;inset:0}
+.slide{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none}
+.slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:3}
+.slide.is-leaving{opacity:1;visibility:visible;pointer-events:none;z-index:2}
+.slide.is-active .slide-inner{animation:starBloom .9s cubic-bezier(.2,.72,.2,1) .18s both}
+.slide.is-leaving .slide-inner{animation:starCollapse .42s cubic-bezier(.4,0,.2,1) both}
+@keyframes starBloom{
+  from{opacity:0;transform:perspective(1400px) translateZ(-130px) scale(.968);filter:blur(6px)}
+  60%{filter:blur(0)}
+  to{opacity:1;transform:none;filter:none}
 }
-@media (prefers-reduced-motion:no-preference){.intro-body.is-animating .slides-track{transition:transform 1.05s cubic-bezier(.4,0,.2,1)}}
+@keyframes starCollapse{
+  from{opacity:1;transform:none;filter:blur(0)}
+  to{opacity:0;transform:perspective(1400px) translateZ(-90px) scale(.955);filter:blur(8px)}
+}
+/* 换页瞬间：屏幕中间闪一下，像上一页缩成了一颗星 */
+.star-pulse{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 26px 7px rgba(216,80,47,.75),0 0 90px 26px rgba(216,80,47,.22);opacity:0;pointer-events:none;z-index:45}
+.star-pulse.is-on{animation:starPulse .9s ease-out}
+@keyframes starPulse{
+  0%{opacity:0;transform:scale(.2)}
+  22%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(3)}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide.is-active .slide-inner,.slide.is-leaving .slide-inner{animation:none}
+  .star-pulse{display:none}
+}
 </style>
 </head>
 <body class="intro-body">
 
 <div class="grain" aria-hidden="true"></div>
+<div class="star-pulse" id="starPulse" aria-hidden="true"></div>
 
 <div class="deck" id="deck">
   <div class="sky" id="sky" aria-hidden="true">
@@ -382,33 +395,48 @@
       </div>
     </section>
 
-    <!-- ============ 15 写作 ============ -->
-    <section class="slide" id="s15" data-title="写作">
-      <span class="slide-tag">15 / Writing</span>
+    <!-- ============ 15 作品 ============ -->
+    <section class="slide" id="s15" data-title="作品">
+      <span class="slide-tag">15 / Works</span>
       <div class="slide-inner">
-        <p class="sec-kicker reveal">Fiction &amp; Poetry</p>
-        <h2 class="sec-title reveal" style="--d:.1s">我写<em>Both sides</em></h2>
-        <div class="write-split">
-          <div class="write-col">
-            <h3 class="reveal" style="--d:.2s">小说<em>Fiction</em></h3>
-            <p class="write-sub reveal" style="--d:.28s">三个项目，进度不一</p>
-            <ul class="reveal" style="--d:.38s">
-              <li><b>罗曼记</b><span class="meta">长篇 · 15 章 · 未完结</span></li>
-              <li><b>仙诏</b><span class="meta">六卷 350 章 · 大纲</span></li>
-              <li><b>环</b><span class="meta">世界观设定 · 生长中</span></li>
-            </ul>
+        <p class="sec-kicker reveal">Eight things, one person</p>
+        <h2 class="sec-title reveal" style="--d:.1s">作品<em>Selected Works</em></h2>
+        <div class="works-wall reveal" style="--d:.22s">
+          <div class="ww-card" data-art="1">
+            <span class="ww-art"><b>DIGITAL<br>FORM</b><em>A WORLD IN PROGRESS</em></span>
+            <span class="ww-meta"><b>环 · Ring</b><i>世界观 · 生长中</i></span>
           </div>
-          <div class="write-col">
-            <h3 class="reveal" style="--d:.2s">诗<em>Poetry</em></h3>
-            <p class="write-sub reveal" style="--d:.28s">《口水盆》· 42 首 · 2024 — 2026</p>
-            <div class="poem-excerpt reveal" style="--d:.4s">
-              月烛点思，春絮成灰，<br>染尽梦中霰。
-              <cite>《青玉案 · 黑月白日梦》· 2025</cite>
-            </div>
+          <div class="ww-card" data-art="2">
+            <span class="ww-art"><b>THE<br>EDICT</b><em>XIAN ZHAO / OUTLINE</em></span>
+            <span class="ww-meta"><b>仙诏</b><i>六卷 350 章大纲</i></span>
+          </div>
+          <div class="ww-card" data-art="5">
+            <span class="ww-art"><b>HALF<br>LAMP</b><em>ROMAN JI / 15 CHAPTERS</em></span>
+            <span class="ww-meta"><b>罗曼记</b><i>长篇 · 15 章 · 未完结</i></span>
+          </div>
+          <div class="ww-card" data-art="2">
+            <span class="ww-art"><b>GOOD<br>THOUGH</b><em>42 POEMS / 2024—2026</em></span>
+            <span class="ww-meta"><b>口水盆</b><i>诗集 · 42 首</i></span>
+          </div>
+          <div class="ww-card" data-art="3">
+            <span class="ww-art"><b>KILL<br>THE FATE</b><em>CHARACTER STUDY</em></span>
+            <span class="ww-meta"><b>Kashiu</b><i>杀死命运的人</i></span>
+          </div>
+          <div class="ww-card" data-art="4">
+            <span class="ww-art"><b>DIVINE<br>CANVAS</b><em>PIXELS &amp; PAINT</em></span>
+            <span class="ww-meta"><b>神的画作</b><i>艺术，就是爆炸</i></span>
+          </div>
+          <div class="ww-card" data-art="1">
+            <span class="ww-art"><b>ORDER<br>+ CHAOS</b><em>STATIC HTML / CSS / JS</em></span>
+            <span class="ww-meta"><b>个人网站</b><i>你正在看的页面</i></span>
+          </div>
+          <div class="ww-card" data-art="2">
+            <span class="ww-art"><b>22<br>FRAMES</b><em>CLASSROOM DECK</em></span>
+            <span class="ww-meta"><b>课堂版</b><i>你现在在看的这一页</i></span>
           </div>
         </div>
         <div class="talk reveal" style="--d:.55s">
-          <span>罗曼记 15 章</span><span>仙诏 350 章大纲</span><span>口水盆 42 首</span><span>青玉案·黑月白日梦</span>
+          <span>环 · 世界设定</span><span>仙诏 · 罗曼记</span><span>口水盆 42 首</span><span>画 · 网站 · 课堂版</span>
         </div>
       </div>
     </section>
@@ -559,6 +587,7 @@
 
     <!-- ============ 21 结尾 ============ -->
     <section class="slide ending" id="s22" data-title="结尾">
+      <svg class="ending-map" id="endingMap" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="slide-inner">
         <div class="thanks reveal" style="--d:.1s">谢<em>谢</em>.</div>
         <p class="ending-quote reveal" style="--d:.3s">
@@ -821,57 +850,58 @@
   var m = /^#s(\d+)$/.exec(location.hash);
   if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= total) index = n - 1; }
 
-  /* impress 布局：[x, y, z, rotX, rotY, rotZ, scale]，x/y/z 以屏宽为单位 */
-  var L = [
-    [0, 0, 0, 0, 0, 0, 1],
-    [0.95, -0.5, -0.45, 5, -12, 0, 1],
-    [1.95, -0.05, -0.95, 8, -19, 0, 1],
-    [2.9, 0.55, -1.45, 11, -26, 0, 1]
-  ];
-  for (var k = 0; k < 9; k++) { var a = -90 + k * 40, rd = a * Math.PI / 180; L.push([3.6 + 1.8 * Math.cos(rd), 3 + 1.8 * Math.sin(rd), (k % 2 ? -0.5 : 0.35), 0, 0, a + 90, 1]); } /* 05-13 家乡：绕一圈，前后错落 */
-  L.push([3.6, 3, 0, 0, 0, 0, .34]);                                          /* 14 环：圈心，镜头俯冲进去 */
-  L.push([7.4, 3, -0.1, 0, 8, 0, 1], [8.6, 3.1, -0.5, 4, 15, 0, 1], [9.8, 3.4, -0.9, 6, 22, 0, 1]); /* 15-17 向后退 */
-  L.push([9.6, 4.7, -0.5, 4, -22, 0, 1], [8.4, 4.6, -0.2, 2, -15, 0, 1], [7.2, 4.4, 0.1, 0, -8, 0, 1], [6.0, 4.1, 0.35, -3, 0, 0, 1]); /* 18-21 折返 */
-  L.push([4.9, 2.4, 0, 0, 0, 0, 12]);                                          /* 22 结尾：拉远，看见整条路 */
-  function place(){
-    var W = window.innerWidth;
-    slides.forEach(function(el, i){ var p = L[i]; if (!p) return;
-      el.style.setProperty('--ay', (i % 2 ? -5 : 5) + 'deg');
-      el.style.transform = 'translate(-50%,-50%) translate3d(' + p[0]*W + 'px,' + p[1]*W + 'px,' + p[2]*W + 'px) rotateX(' + p[3] + 'deg) rotateY(' + p[4] + 'deg) rotateZ(' + p[5] + 'deg) scale(' + p[6] + ')';
-    });
-  }
-  function cam(i){
-    var W = window.innerWidth, p = L[i] || L[0];
-    track.style.transform = 'scale(' + (1/p[6]) + ') rotateZ(' + (-p[5]) + 'deg) rotateY(' + (-p[4]) + 'deg) rotateX(' + (-p[3]) + 'deg) translate3d(' + (-p[0]*W) + 'px,' + (-p[1]*W) + 'px,' + (-p[2]*W) + 'px)';
-  }
-  place();
-  window.addEventListener('resize', function(){ place(); track.style.transition = 'none'; cam(index); void track.offsetWidth; track.style.transition = ''; });
+  /* 结尾星图：22 个坐标绕成一圈，像一条走完的星路 */
+  (function buildEndingMap(){
+    var svg = document.getElementById('endingMap');
+    if (!svg) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var count = slides.length, pts = [];
+    for (var i = 0; i < count; i++){
+      var a = -Math.PI / 2 + i / count * Math.PI * 2;
+      pts.push([500 + Math.cos(a) * 432, 330 + Math.sin(a) * 266]);
+    }
+    for (var j = 0; j < count - 1; j++){
+      var ln = document.createElementNS(NS, 'line');
+      ln.setAttribute('x1', pts[j][0]); ln.setAttribute('y1', pts[j][1]);
+      ln.setAttribute('x2', pts[j+1][0]); ln.setAttribute('y2', pts[j+1][1]);
+      svg.appendChild(ln);
+    }
+    for (var k = 0; k < count; k++){
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', pts[k][0]); c.setAttribute('cy', pts[k][1]);
+      c.setAttribute('r', k === count - 1 ? 4 : 2);
+      if (k === count - 1) c.setAttribute('class', 'key');
+      svg.appendChild(c);
+    }
+  })();
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
 
   function render(animate){
     if (animate && skyNudge && index !== lastIndex) skyNudge(index > lastIndex ? 1 : -1);
-    lastIndex = index;
+    var outgoing = null;
+    if (animate){
+      slides.forEach(function(s){
+        if (s !== slides[index] && s.classList.contains('is-active')) outgoing = s;
+      });
+    }
     slides.forEach(function(s, i){
       var on = i === index;
+      if (s !== outgoing) s.classList.remove('is-leaving');
       s.classList.toggle('is-active', on);
-      s.classList.remove('is-landed');
       if ('inert' in s) s.inert = !on;
     });
-    if (animate){
-      document.body.classList.add('is-animating');
-      document.body.classList.add('is-flying');
+    if (outgoing){
+      outgoing.classList.add('is-leaving');
+      outgoing.classList.remove('is-active');
       clearTimeout(flyTimer);
-      flyTimer = setTimeout(function(){
-        document.body.classList.remove('is-flying');
-        if (slides[index]) slides[index].classList.add('is-landed');
-      }, 980);
-    } else {
-      document.body.classList.remove('is-animating');
-      document.body.classList.remove('is-flying');
-      if (slides[index]) slides[index].classList.add('is-landed');
+      flyTimer = setTimeout(function(){ outgoing.classList.remove('is-leaving'); }, 700);
     }
-    cam(index);
+    if (animate){
+      var sp = document.getElementById('starPulse');
+      if (sp){ sp.classList.remove('is-on'); void sp.offsetWidth; sp.classList.add('is-on'); }
+    }
+    lastIndex = index;
     document.body.classList.toggle('is-ending', index === total - 1);
     cur.textContent = pad(index + 1);
     hudBar.style.width = ((index + 1) / total * 100) + '%';
@@ -881,6 +911,12 @@
   function next(){ if (index < total - 1) { index++; render(true); } }
   function prev(){ if (index > 0) { index--; render(true); } }
   function go(i){ index = Math.max(0, Math.min(total - 1, i)); render(true); }
+  window.addEventListener('hashchange', function(){
+    var mm = /^#s(\d+)$/.exec(location.hash);
+    if (!mm) return;
+    var target = parseInt(mm[1], 10) - 1;
+    if (target >= 0 && target < total && target !== index){ index = target; render(true); }
+  });
 
   /* 灯箱状态：打开时拦截翻页键 */
   var lb = document.getElementById('lightbox');

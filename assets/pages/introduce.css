@@ -288,6 +288,24 @@ html,body{margin:0;padding:0}
 .write-col li:last-child{border-bottom:1px solid var(--line-soft)}
 .write-col li b{color:var(--fg);font-weight:400}
 .write-col li .meta{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.05em}
+
+/* 15 作品墙：把主页的作品视觉语言带进课堂版 */
+.works-wall{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,18px);margin-top:clamp(18px,2.6vh,30px)}
+.ww-card{display:flex;flex-direction:column;border:1px solid var(--line-soft);background:rgba(9,11,17,.55);overflow:hidden;transition:transform .4s var(--ease),border-color .4s var(--ease)}
+.ww-card:hover{transform:translateY(-3px);border-color:var(--line)}
+.ww-art{position:relative;display:flex;align-items:flex-end;padding:10px 12px;aspect-ratio:16/10;overflow:hidden;background:#191A1E}
+.ww-art b{position:relative;z-index:1;font-family:var(--sans);font-size:clamp(17px,2vw,27px);font-weight:600;line-height:.82;letter-spacing:-.07em;color:var(--paper)}
+.ww-art em{position:absolute;top:8px;right:9px;font-family:var(--mono);font-size:6.5px;letter-spacing:.12em;color:var(--muted);font-style:normal;opacity:.75;text-align:right}
+.ww-meta{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-top:1px solid var(--line-soft)}
+.ww-meta b{font-family:var(--cn);font-size:clamp(11px,.98vw,13px);font-weight:400;color:var(--fg-soft)}
+.ww-meta i{font-family:var(--mono);font-size:7.5px;letter-spacing:.05em;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ww-card[data-art="1"] .ww-art{background:radial-gradient(circle at 72% 30%,rgba(182,65,72,.72),transparent 35%),repeating-radial-gradient(circle at 28% 68%,rgba(234,230,222,.13) 0 1px,transparent 1px 18px),#191A1E}
+.ww-card[data-art="2"] .ww-art{background:repeating-linear-gradient(90deg,rgba(34,35,41,.1) 0 1px,transparent 1px 14px),#D9D2C4}
+.ww-card[data-art="2"] .ww-art b{color:#1E1F24}
+.ww-card[data-art="2"] .ww-art em{color:#5E5A54}
+.ww-card[data-art="3"] .ww-art{background:linear-gradient(135deg,transparent 0 47.6%,rgba(182,65,72,.85) 47.6% 52.4%,transparent 52.4%),repeating-linear-gradient(0deg,rgba(234,230,222,.07) 0 1px,transparent 1px 20px),#191A1E}
+.ww-card[data-art="4"] .ww-art{background:repeating-linear-gradient(90deg,#D8D1C3 0 9%,#AAA496 9% 10%,#2B2C31 10% 19%,var(--accent) 19% 20%)}
+.ww-card[data-art="5"] .ww-art{background:radial-gradient(circle at 66% 58%,rgba(182,65,72,.55),transparent 30%),linear-gradient(180deg,transparent 0 71.8%,rgba(234,230,222,.14) 71.8% 72.1%,transparent 72.1%),repeating-linear-gradient(90deg,rgba(234,230,222,.055) 0 1px,transparent 1px 18px),#191A1E}
 .poem-excerpt{margin-top:clamp(16px,2.2vh,28px);font-family:var(--cn);font-size:clamp(18px,1.7vw,26px);line-height:2;color:var(--fg);font-weight:300}
 .poem-excerpt cite{display:block;margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);font-style:normal}
 
@@ -450,6 +468,12 @@ html,body{margin:0;padding:0}
 .sp-copy span{font-family:var(--cn);font-size:11.5px;letter-spacing:.04em;color:var(--fg-soft);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-go{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--accent);white-space:nowrap;flex:none}
 .ending-route{margin-top:clamp(14px,2.2vh,22px);font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--fg-soft);opacity:.55;text-transform:uppercase}
+/* 结尾星图：一圈走完的 22 个坐标 */
+.ending-map{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.42;pointer-events:none}
+.ending-map line{stroke:rgba(216,80,47,.3);stroke-width:1;vector-effect:non-scaling-stroke}
+.ending-map circle{fill:rgba(234,240,255,.55)}
+.ending-map circle.key{fill:var(--accent)}
+.ending .slide-inner{position:relative;z-index:1}
 .qr-card{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:3px}
 .qr-card img{width:64px;height:64px;display:block;image-rendering:pixelated}
 .qr-card .qr-text{text-align:left;line-height:1.6}
