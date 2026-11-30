@@ -207,6 +207,26 @@ body.menu-open{overflow:hidden}
   letter-spacing:.16em;
   padding:9px 2px;
   border-bottom-color:rgba(239,235,226,.34);}
+/* 主站里的课堂入口：一枚会闪的小星票 */
+.hero-links a.hero-cta-lecture{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:9px 15px;
+  border:1px solid rgba(239,235,226,.22);
+  border-radius:999px;
+  color:var(--paper-soft);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;
+  transition:border-color .3s,color .3s,background .3s;
+}
+.hero-links a.hero-cta-lecture:hover{border-color:var(--accent);color:var(--fg);background:rgba(216,80,47,.06)}
+.hero-cta-lecture em{font-style:normal;color:var(--accent);font-size:8.5px;letter-spacing:.1em}
+.hl-stars{position:relative;display:inline-block;width:20px;height:10px;flex:none}
+.hl-stars i{position:absolute;top:50%;width:2px;height:2px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px rgba(216,80,47,.9);animation:hlTwinkle 3.2s ease-in-out infinite}
+.hl-stars i:nth-child(1){left:0;animation-delay:0s}
+.hl-stars i:nth-child(2){left:8px;top:30%;animation-delay:.6s}
+.hl-stars i:nth-child(3){left:16px;animation-delay:1.2s}
+@keyframes hlTwinkle{0%,100%{opacity:.25;transform:translateY(-50%) scale(.8)}50%{opacity:1;transform:translateY(-50%) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.hl-stars i{animation:none;opacity:.8}}
 .hero-foot{position:relative;z-index:2;
   display:flex;
   justify-content:space-between;
