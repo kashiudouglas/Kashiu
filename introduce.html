@@ -1358,7 +1358,14 @@
     homeTarget = 0;
     if (railFill) railFill.style.height = ((index + 1) / total * 100) + '%';
     document.body.classList.toggle('is-ending', index === total - 1);
-    cur.textContent = pad(index + 1);
+    var nextCur = pad(index + 1);
+    if (cur.textContent !== nextCur){
+      cur.classList.add('roll');
+      setTimeout(function(){
+        cur.textContent = nextCur;
+        cur.classList.remove('roll');
+      }, 150);
+    }
     hudBar.style.width = ((index + 1) / total * 100) + '%';
     var hudTitle = document.getElementById('hudTitle');
     if (hudTitle) hudTitle.textContent = slides[index].getAttribute('data-title') || '';
@@ -1818,6 +1825,10 @@
 .rail{position:fixed;right:clamp(18px,2.2vw,30px);top:20vh;bottom:20vh;width:1px;background:var(--line);z-index:45;pointer-events:none}
 .rail-fill{position:absolute;left:0;top:0;width:1px;height:0;background:var(--accent);transition:height 1s var(--ease)}
 .rail i{position:absolute;left:-2px;width:5px;height:1px;background:var(--line)}
+
+/* 页码像里程表一样翻上去（Odometer Stepper 的做法） */
+.hud-progress b{display:inline-block;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+.hud-progress b.roll{transform:translateY(-.55em);opacity:0}
 </style>
 </body>
 </html>
