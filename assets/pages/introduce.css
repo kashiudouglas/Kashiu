@@ -30,7 +30,12 @@ html,body{margin:0;padding:0}
 /* ============================================================
    全站星空背景 + 每页星座锚点
    ============================================================ */
-.sky{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sky{
+  position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  /* 星空与页面反向微移：静止时也有视差，文字是浮在星场前面的 */
+  transform:translate3d(calc(var(--px,0px) * -.55),calc(var(--py,0px) * -.55),0) scale(1.06);
+  will-change:transform;
+}
 .sky-nebula{
   position:absolute;inset:-6%;
   background:
@@ -670,4 +675,9 @@ html,body{margin:0;padding:0}
 @media (max-width:560px){
   .talk span{padding-right:1.2em}
   .talk span::after{right:.55em}
+}
+
+/* 手机竖屏：作品墙改两列，避免八张卡挤成一条 */
+@media (max-width:700px){
+  .works-wall{grid-template-columns:repeat(2,1fr)}
 }

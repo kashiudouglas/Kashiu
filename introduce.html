@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/pages/introduce.css?v=20261201a">
 <style>
 /* 星轨航线：22 页停在同一条景深轴上，只有远近与位移，整屏永不旋转——文字始终水平 */
-.deck{position:fixed;inset:0;overflow:hidden;z-index:1;perspective:1500px;perspective-origin:calc(50% + var(--px,0px)) calc(50% + var(--py,0px))}
+.deck{position:fixed;inset:0;overflow:hidden;z-index:1;perspective:1300px;perspective-origin:calc(50% + var(--px,0px)) calc(50% + var(--py,0px))}
 .slides-track{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
 .slide{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,visibility .55s}
 .slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:3}
@@ -647,7 +647,7 @@
   deckEl.addEventListener('scroll', function(){ deckEl.scrollTop = 0; deckEl.scrollLeft = 0; }, {passive:true});
 
   var lastIndex = index;
-  var skyNudge = null;
+  var skyNudge = null, skyWarp = null;
 
   /* ---- 航线：22 页停在同一条景深轴上，翻页 = 镜头推过去 ----
      只做位移与远近，不旋转整屏；每一章有自己的时长、缓动、焦点和起手位置 */
@@ -666,16 +666,23 @@
   }
   var route = slides.map(function(_, i){
     var meta = routeMeta(i);
+    var x = Math.sin(i * .62) * 70 + meta.side;
+    var y = Math.cos(i * .5) * 34 + meta.lift;
+    /* 每一页在空间里有自己的朝向：飞行中能看见相邻页的侧面，落位时镜头正对它 */
+    var ry = Math.sin(i * 1.02) * 12.5 + x / 220 * 3;
+    var rx = Math.cos(i * .83) * 3.6;
+    ry = Math.max(-14, Math.min(14, ry));
+    rx = Math.max(-4.5, Math.min(4.5, rx));
     return {
-      x: Math.sin(i * .62) * 70 + meta.side,
-      y: Math.cos(i * .5) * 34 + meta.lift,
-      z: -i * ROUTE_Z,
+      x: x, y: y, z: -i * ROUTE_Z,
+      ry: ry, rx: rx,
       dur: meta.dur, ease: meta.ease, focus: meta.focus
     };
   });
   slides.forEach(function(s, i){
     var r = route[i], prev = route[Math.max(0, i - 1)];
-    s.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,' + r.z + 'px)';
+    s.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,' + r.z + 'px) ' +
+      'rotateY(' + r.ry.toFixed(2) + 'deg) rotateX(' + r.rx.toFixed(2) + 'deg)';
     /* 内容从镜头来向的反方向进场，和飞行方向咬合，而不是所有页都往上浮 */
     s.style.setProperty('--focus', r.focus + 'px');
     s.style.setProperty('--in-dur', Math.min(1.8, r.dur * .7).toFixed(2) + 's');
@@ -690,19 +697,24 @@
     inout: function(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
     sine:  function(t){ return -(Math.cos(Math.PI * t) - 1) / 2; }
   };
-  var cam = { x: route[index].x, y: route[index].y, z: route[index].z };
+  var cam = { x: route[index].x, y: route[index].y, z: route[index].z, ry: route[index].ry, rx: route[index].rx };
+  var camRoll = 0;
   function applyCam(){
-    track.style.transform = 'translate3d(' + (-cam.x).toFixed(1) + 'px,' + (-cam.y).toFixed(1) + 'px,' +
-      (-cam.z).toFixed(1) + 'px)';
+    track.style.transform =
+      'rotateZ(' + camRoll.toFixed(2) + 'deg) ' +
+      'rotateX(' + (-cam.rx).toFixed(2) + 'deg) ' +
+      'rotateY(' + (-cam.ry).toFixed(2) + 'deg) ' +
+      'translate3d(' + (-cam.x).toFixed(1) + 'px,' + (-cam.y).toFixed(1) + 'px,' + (-cam.z).toFixed(1) + 'px)';
   }
   var camRaf = 0, camFrom = null, camTo = null, camDur = 0, camEase = null, camStart = 0;
   function flyTo(i){
     var target = route[i];
     if (reduce || !cam){
       cam.x = target.x; cam.y = target.y; cam.z = target.z;
+      cam.ry = target.ry; cam.rx = target.rx; camRoll = 0;
       applyCam(); return;
     }
-    camFrom = { x: cam.x, y: cam.y, z: cam.z };
+    camFrom = { x: cam.x, y: cam.y, z: cam.z, ry: cam.ry, rx: cam.rx };
     camTo = target;
     camDur = target.dur * 1000;
     camEase = EASE[target.ease] || EASE.inout;
@@ -717,9 +729,15 @@
     cam.x = camFrom.x + (camTo.x - camFrom.x) * k;
     cam.y = camFrom.y + (camTo.y - camFrom.y) * k;
     cam.z = camFrom.z + (camTo.z - camFrom.z) * k;
+    cam.ry = camFrom.ry + (camTo.ry - camFrom.ry) * k;
+    cam.rx = camFrom.rx + (camTo.rx - camFrom.rx) * k;
+    /* 飞行中带一点侧倾，落位归零；星场顺着同一股速度涌出去 */
+    var bend = Math.sin(Math.PI * t);
+    camRoll = (camTo.x >= camFrom.x ? -1 : 1) * bend * .55;
+    if (skyWarp) skyWarp(bend * .95);
     applyCam();
     if (t < 1) camRaf = requestAnimationFrame(camStep);
-    else camRaf = 0;
+    else { camRoll = 0; applyCam(); camRaf = 0; if (skyWarp) skyWarp(0); }
   }
 
   /* 鼠标让镜头轻轻偏一点：静止时也有空间感 */
@@ -929,6 +947,8 @@
       raf = requestAnimationFrame(loop);
     }
     skyNudge = function(){ pulse = 1; };
+    /* 镜头飞行时持续供给“速度”，星场整段都在向外涌，而不是闪一下就停 */
+    skyWarp = function(v){ if (v > pulse) pulse = v; };
   })();
 
   var m = /^#s(\d+)$/.exec(location.hash);
