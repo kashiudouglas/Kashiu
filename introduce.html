@@ -1762,5 +1762,34 @@
   requestAnimationFrame(function(){ slides[index].classList.add('is-active'); });
 })();
 </script>
+
+<style>
+/* ---- 纸质编辑风：白底、细线、大字号层级 ---- */
+.intro-body{
+  --bg:#F2F0EA; --bg-rgb:242,240,234;
+  --surface:#E8E5DD; --surface-2:#EDEAE2;
+  --fg:#141311; --fg-soft:rgba(20,19,17,.74); --dim:#6C675F; --muted:#7A756C;
+  --line:rgba(20,19,17,.16); --line-soft:rgba(20,19,17,.08);
+  --field-bg:rgba(20,19,17,.035);
+  --accent:#B8432A; --accent-rgb:184,67,42;
+  --nav-bg:rgba(242,240,234,.82);
+  --shadow-deep:rgba(20,19,17,.18);
+  background:var(--bg); color:var(--fg);
+}
+.intro-body .sky,.intro-body .route-canvas,.intro-body .home-scene,
+.intro-body .sky-anchor,.intro-body .grain{display:none}
+.intro-body .ww-card,.intro-body .ht-photo,.intro-body .art-frame,
+.intro-body .temple-photo,.intro-body .h-photo{border-radius:0;box-shadow:none;border:1px solid var(--line)}
+.intro-body .epi-sheet{background:#161513;box-shadow:0 30px 90px rgba(20,19,17,.3)}
+.intro-body .epi-title{color:#F2F0EA}
+.intro-body .epi-sub{color:rgba(242,240,234,.72)}
+.intro-body .epi-list{color:rgba(242,240,234,.78)}
+.intro-body .epi-sheet .di-kicker{color:rgba(242,240,234,.45)}
+.intro-body .deck-intro::before{background:#F2F0EA}
+
+.intro-body .ring-detail,.intro-body .danmaku{background:rgba(242,240,234,.86)}
+.intro-body .mini-back{background:rgba(242,240,234,.9)}
+.intro-body .deck-intro::before{background:#FBFAF6}
+</style>
 </body>
 </html>
