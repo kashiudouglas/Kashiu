@@ -1370,7 +1370,6 @@
     document.body.classList.toggle('on-home', index === 4);
     homeTarget = 0;
     if (railFill) railFill.style.height = ((index + 1) / total * 100) + '%';
-    document.body.classList.toggle('on-light', slides[index].classList.contains('epilogue'));
     document.body.classList.toggle('is-ending', index === total - 1);
     var nextCur = pad(index + 1);
     if (cur.textContent !== nextCur){
@@ -1811,10 +1810,6 @@
 .hud-progress b{display:inline-block;transition:transform .3s var(--ease),opacity .3s var(--ease)}
 .hud-progress b.roll{transform:translateY(-.55em);opacity:0}
 
-/* 最后一页是纸面，HUD 反过来用深色 */
-.intro-body.on-light .hud{color:#6b6862}
-.intro-body.on-light .hud-brand,.intro-body.on-light .hud-progress b{color:#1a1a1a}
-.intro-body.on-light .hud-bar{background:#B8432A}
 
 /* 逐章不同的入场，不再四页一轮 */
 .slide[data-move="right"] .reveal{transform:translateX(56px)}
