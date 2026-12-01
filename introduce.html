@@ -708,6 +708,7 @@
   <span class="hud-progress"><b id="cur">01</b><i>/</i><span id="total">21</span></span>
   <span class="hud-hint">← → / Space</span>
 </div>
+<div class="rail" id="rail" aria-hidden="true"><div class="rail-fill" id="railFill"></div></div>
 
 <script>
 (function(){
@@ -722,6 +723,17 @@
   var hudBar = document.getElementById('hudBar');
   var index = 0;
   if (totalEl) totalEl.textContent = total;
+
+  /* 进度轨：23 个刻度贯穿全场，切换只挪动一根线 */
+  var railEl = document.getElementById('rail');
+  var railFill = document.getElementById('railFill');
+  if (railEl){
+    for (var ri = 0; ri < total; ri++){
+      var tick = document.createElement('i');
+      tick.style.bottom = (ri / (total - 1) * 100) + '%';
+      railEl.appendChild(tick);
+    }
+  }
 
   /* 开场模板：没有 hash 深链时才出现；第一次按键只负责让它崩开，不翻页 */
   var introEl = document.getElementById('deckIntro');
@@ -782,6 +794,7 @@
     };
   });
   slides.forEach(function(s, i){
+    s.setAttribute('data-move', ['up','right','scale','wipe'][i % 4]);
     var r = route[i], prev = route[Math.max(0, i - 1)];
     s.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,' + r.z + 'px) ' +
       'rotateY(' + r.ry.toFixed(2) + 'deg) rotateX(' + r.rx.toFixed(2) + 'deg)';
@@ -1343,6 +1356,7 @@
     routeTo(index);
     document.body.classList.toggle('on-home', index === 4);
     homeTarget = 0;
+    if (railFill) railFill.style.height = ((index + 1) / total * 100) + '%';
     document.body.classList.toggle('is-ending', index === total - 1);
     cur.textContent = pad(index + 1);
     hudBar.style.width = ((index + 1) / total * 100) + '%';
@@ -1790,6 +1804,20 @@
 .intro-body .ring-detail,.intro-body .danmaku{background:rgba(242,240,234,.86)}
 .intro-body .mini-back{background:rgba(242,240,234,.9)}
 .intro-body .deck-intro::before{background:#FBFAF6}
+
+/* ---- 逐页不同的入场 + 贯穿全场的进度轨 ---- */
+.slide[data-move="right"] .reveal{transform:translateX(52px)}
+.slide[data-move="scale"] .reveal{transform:translateY(16px) scale(.975);filter:blur(6px)}
+.slide[data-move="scale"] .reveal{transition:opacity var(--dur-lg) var(--ease),transform var(--dur-lg) var(--ease),filter var(--dur-lg) var(--ease)}
+.slide[data-move="wipe"] .reveal{transform:none;clip-path:inset(0 0 104% 0)}
+.slide[data-move="wipe"] .reveal{transition:opacity var(--dur-lg) var(--ease),clip-path var(--dur-lg) var(--ease)}
+.slide.is-active[data-move="right"] .reveal,
+.slide.is-active[data-move="scale"] .reveal{transform:none;filter:none}
+.slide.is-active[data-move="wipe"] .reveal{clip-path:inset(0)}
+.slide.leaving[data-move] .reveal{transform:translateY(-14px);filter:none;clip-path:none;opacity:0}
+.rail{position:fixed;right:clamp(18px,2.2vw,30px);top:20vh;bottom:20vh;width:1px;background:var(--line);z-index:45;pointer-events:none}
+.rail-fill{position:absolute;left:0;top:0;width:1px;height:0;background:var(--accent);transition:height 1s var(--ease)}
+.rail i{position:absolute;left:-2px;width:5px;height:1px;background:var(--line)}
 </style>
 </body>
 </html>
