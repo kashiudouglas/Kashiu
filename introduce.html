@@ -32,8 +32,43 @@
 /* 每页入场方向由航线位移决定（JS 写入 --rv-x / --rv-y），同一套节奏、不同走位 */
 .slide .reveal{transform:translate3d(var(--rv-x,0px),var(--rv-y,26px),0);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
 .slide.is-active .reveal{transform:none}
+/* ---- 开场：一张故意平庸的模板页 ---- */
+.deck-intro{position:fixed;inset:0;z-index:90;color:#1A1A1A;display:flex;align-items:center;justify-content:center;perspective:1400px}
+.deck-intro::before{content:"";position:absolute;inset:0;background:#EFEDE7;transition:opacity .8s ease .18s}
+.deck-intro.is-breaking::before{opacity:0}
+.deck-intro.is-breaking{pointer-events:none}
+.di-inner{position:relative;width:min(900px,88vw);transform-style:preserve-3d}
+.di-l{transition:transform 1.15s cubic-bezier(.2,.72,.2,1),opacity .7s ease .3s;will-change:transform,opacity}
+.deck-intro.is-breaking .di-title{transform:translate3d(0,-8%,980px) rotateX(18deg) rotateY(-8deg);opacity:0}
+.deck-intro.is-breaking .di-list{transform:translate3d(-8%,6%,760px) rotateY(-16deg);opacity:0;transition-delay:.36s}
+.deck-intro.is-breaking .di-chart{transform:translate3d(10%,8%,1080px) rotateY(18deg);opacity:0;transition-delay:.32s}
+.deck-intro.is-breaking .di-kicker,.deck-intro.is-breaking .di-sub{transform:translate3d(0,0,520px);opacity:0}
+.deck-intro.is-breaking .di-page,.deck-intro.is-breaking .di-foot{opacity:0;transition:opacity .4s ease}
+.di-kicker{font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:.04em;color:#6b6b6b;margin:0 0 22px}
+.di-title{font-family:"Times New Roman",SimSun,serif;font-weight:700;font-size:clamp(40px,5.2vw,66px);line-height:1.1;color:#1F3864;margin:0 0 8px;letter-spacing:0}
+.di-sub{font-family:Arial,Helvetica,sans-serif;font-size:clamp(13px,1.2vw,16px);color:#3a3a3a;margin:0 0 26px}
+.di-list{font-family:Arial,Helvetica,sans-serif;font-size:clamp(14px,1.3vw,17px);line-height:2.1;color:#222;margin:0 0 30px;padding-left:1.5em}
+.di-list li::marker{color:#1F3864}
+.di-chart{display:flex;align-items:flex-end;gap:14px;width:min(360px,52%);height:clamp(90px,14vh,130px);border-left:1px solid #b9b7b0;border-bottom:1px solid #b9b7b0;padding:0 14px}
+.di-chart i{display:block;width:36px;height:var(--h);background:#c3c8d2}
+.di-foot{position:fixed;left:0;right:0;bottom:26px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.18em;color:#8d8b85;margin:0;transition:opacity .4s ease}
+.di-page{position:absolute;right:0;bottom:-34px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#a3a19b}
+
+/* ---- 23 返场：同一张模板，偏一度 ---- */
+.epilogue{padding:0}
+.epi-sheet{position:absolute;left:6%;right:6%;top:8%;bottom:10%;background:#F2F0EA;color:#1A1A1A;display:flex;align-items:center;justify-content:center;transform:rotate(.35deg);transform-origin:50% 50%;box-shadow:0 40px 130px rgba(0,0,0,.5);transition:transform 2.4s cubic-bezier(.16,1,.3,1)}
+.slide.is-active .epi-sheet{transform:rotate(1deg)}
+.epi-inner{width:min(880px,84vw);position:relative}
+.epi-title{font-family:"Times New Roman",SimSun,serif;font-weight:700;font-size:clamp(40px,5.4vw,68px);line-height:1.08;color:#1F3864;margin:0 0 10px}
+.epi-sub{font-family:Arial,Helvetica,sans-serif;font-size:clamp(13px,1.2vw,16px);color:#3a3a3a;margin:0 0 28px}
+.epi-list{font-family:Arial,Helvetica,sans-serif;font-size:clamp(14px,1.3vw,17px);line-height:2.1;color:#222;margin:0;padding-left:1.5em}
+.epi-list li::marker{color:#1F3864}
+.epi-mark{position:absolute;right:0;bottom:-54px;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:#B33A25}
+.epilogue .sky-anchor{display:none}
+
 @media (prefers-reduced-motion:reduce){
   .slides-track{transition:none!important}
+  .di-l,.di-foot,.epi-sheet,.deck-intro::before{transition:none!important}
   .slide,.slide.is-active,.slide.is-leaving{transition:opacity .01s}
   .deck::before{animation:none}
   .slide.is-active .slide-inner{animation:none}
@@ -42,6 +77,26 @@
 </style>
 </head>
 <body class="intro-body">
+
+<!-- 开场：一张故意平庸的模板页；按任意键，它朝镜头崩开 -->
+<div class="deck-intro" id="deckIntro" role="dialog" aria-label="开场">
+  <div class="di-inner">
+    <p class="di-kicker di-l">2026 · 课堂展示</p>
+    <h1 class="di-title di-l">自我介绍</h1>
+    <p class="di-sub di-l">任喆 · 软件技术 · 陕西机电职业技术学院</p>
+    <ol class="di-list di-l">
+      <li>基本信息</li>
+      <li>兴趣与爱好</li>
+      <li>家乡与求学</li>
+      <li>谢谢</li>
+    </ol>
+    <div class="di-chart di-l" aria-hidden="true">
+      <i style="--h:38%"></i><i style="--h:64%"></i><i style="--h:52%"></i><i style="--h:86%"></i>
+    </div>
+    <span class="di-page">1</span>
+  </div>
+  <p class="di-foot">按任意键开始 · SPACE</p>
+</div>
 
 <div class="grain" aria-hidden="true"></div>
 
@@ -612,6 +667,24 @@
       <span class="ending-copy">© 2026 任喆 · Kashiu &nbsp;·&nbsp; 扶风 · 宝鸡 · 陕西</span>
     </section>
 
+    <!-- ============ 23 返场：回到那张模板，然后偏一度 ============ -->
+    <section class="slide epilogue" id="s23" data-title="提问">
+      <div class="epi-sheet">
+        <div class="epi-inner">
+          <p class="di-kicker">2026 · 课堂展示</p>
+          <h2 class="epi-title">有什么问题吗？</h2>
+          <p class="epi-sub">任喆 · Kashiu · 陕西机电职业技术学院</p>
+          <ol class="epi-list">
+            <li>基本信息</li>
+            <li>兴趣与爱好</li>
+            <li>家乡与求学</li>
+            <li>谢谢</li>
+          </ol>
+          <p class="epi-mark">OFF BY 1°</p>
+        </div>
+      </div>
+    </section>
+
   </div>
 </div>
 
@@ -642,6 +715,28 @@
   var hudBar = document.getElementById('hudBar');
   var index = 0;
   if (totalEl) totalEl.textContent = total;
+
+  /* 开场模板：没有 hash 深链时才出现；第一次按键只负责让它崩开，不翻页 */
+  var introEl = document.getElementById('deckIntro');
+  var introOn = false;
+  if (introEl){
+    if (/^#s\d+$/.test(location.hash)){
+      if (introEl.parentNode) introEl.parentNode.removeChild(introEl);
+      introEl = null;
+    } else {
+      introOn = true;
+      document.body.classList.add('is-intro');
+      introEl.addEventListener('click', dismissIntro);
+    }
+  }
+  function dismissIntro(){
+    if (!introOn || !introEl) return;
+    introOn = false;
+    introEl.classList.add('is-breaking');
+    document.body.classList.remove('is-intro');
+    var el = introEl;
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1900);
+  }
 
   var deckEl = track.parentNode;
   deckEl.addEventListener('scroll', function(){ deckEl.scrollTop = 0; deckEl.scrollLeft = 0; }, {passive:true});
@@ -959,7 +1054,7 @@
     var svg = document.getElementById('endingMap');
     if (!svg) return;
     var NS = 'http://www.w3.org/2000/svg';
-    var count = slides.length, pts = [];
+    var count = slides.filter(function(s){ return !s.classList.contains('epilogue'); }).length, pts = [];
     for (var i = 0; i < count; i++){
       var a = -Math.PI / 2 + i / count * Math.PI * 2;
       pts.push([500 + Math.cos(a) * 432, 330 + Math.sin(a) * 266]);
@@ -1043,6 +1138,7 @@
       if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); closeLb(); }
       return;
     }
+    if (introOn) { e.preventDefault(); dismissIntro(); return; }
     if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
     else if (e.key === 'ArrowDown') { if (slides[index] && slides[index].id === 's16') { e.preventDefault(); poemStep && poemStep(1); } }
