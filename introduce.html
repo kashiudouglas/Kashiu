@@ -795,7 +795,6 @@
   });
   slides.forEach(function(s, i){
     s.setAttribute('data-move', ['up','right','scale','wipe'][i % 4]);
-    if (i > 0 && route[i] && route[i - 1] && route[i].ch !== route[i - 1].ch) s.setAttribute('data-edge', '1');
     var r = route[i], prev = route[Math.max(0, i - 1)];
     s.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,' + r.z + 'px) ' +
       'rotateY(' + r.ry.toFixed(2) + 'deg) rotateX(' + r.rx.toFixed(2) + 'deg)';
@@ -1830,28 +1829,6 @@
 /* 页码像里程表一样翻上去（Odometer Stepper 的做法） */
 .hud-progress b{display:inline-block;transition:transform .3s var(--ease),opacity .3s var(--ease)}
 .hud-progress b.roll{transform:translateY(-.55em);opacity:0}
-
-/* ---- 纸面转场：同章推纸，跨章折纸 ---- */
-.slide{will-change:transform,opacity;backface-visibility:hidden}
-.slide.leaving{
-  transition:opacity .6s var(--ease),transform .82s cubic-bezier(.6,0,.2,1);
-  transform:translateX(-26px);opacity:0;
-}
-.slide.leaving[data-edge="1"]{transform:perspective(1400px) rotateY(-8deg) translateX(-3%)}
-.slide.is-active{animation:sheetPush .86s cubic-bezier(.2,.72,.2,1) both}
-.slide.is-active[data-edge="1"]{animation-name:sheetFold;animation-duration:1.06s}
-@keyframes sheetPush{
-  from{transform:translateX(28px);opacity:0}
-  to{transform:none;opacity:1}
-}
-@keyframes sheetFold{
-  from{transform:perspective(1400px) rotateY(9deg) translateX(4%);opacity:0}
-  to{transform:none;opacity:1}
-}
-@media (prefers-reduced-motion:reduce){
-  .slide.is-active{animation:none}
-  .slide.leaving{transition:none}
-}
 </style>
 </body>
 </html>
