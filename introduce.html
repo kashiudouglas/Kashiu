@@ -70,6 +70,22 @@
 .epi-mark{position:absolute;right:0;bottom:-54px;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:#B33A25}
 .epilogue .sky-anchor{display:none}
 
+
+/* 逐章不同的入场，不再四页一轮 */
+.slide[data-move="right"] .reveal{transform:translateX(56px)}
+.slide[data-move="left"] .reveal{transform:translateX(-56px)}
+.slide[data-move="scale"] .reveal{transform:translateY(14px) scale(.972);filter:blur(7px);transition-duration:var(--dur-xl,1.2s)}
+.slide[data-move="wipe"] .reveal{transform:none;clip-path:inset(0 0 104% 0);transition:opacity var(--dur-lg) var(--ease),clip-path .95s var(--ease)}
+.slide[data-move="mask"] .reveal{transform:none;clip-path:polygon(0 0,0 0,0 100%,0 100%);transition:opacity .7s var(--ease),clip-path 1.15s cubic-bezier(.2,.72,.2,1)}
+.slide.is-active[data-move="right"] .reveal,
+.slide.is-active[data-move="left"] .reveal{transform:none}
+.slide.is-active[data-move="scale"] .reveal{transform:none;filter:none}
+.slide.is-active[data-move="wipe"] .reveal{clip-path:inset(0)}
+.slide.is-active[data-move="mask"] .reveal{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.slide.leaving[data-move] .reveal{transform:translateY(-14px);filter:none;clip-path:none;opacity:0}
+/* 最后一页：悬浮的纸，偏一度，但阴影收住 */
+.epi-sheet{left:7%;right:7%;top:9%;bottom:11%;transform:rotate(.4deg);box-shadow:0 26px 80px rgba(0,0,0,.38);transition:transform 2.2s cubic-bezier(.16,1,.3,1)}
+.slide.is-active .epi-sheet{transform:rotate(1deg)}
 @media (prefers-reduced-motion:reduce){
   .slides-track{transition:none!important}
   .di-l,.di-foot,.epi-sheet,.deck-intro::before{transition:none!important}
@@ -111,6 +127,7 @@
     <div class="sky-veil"></div>
   </div>
   <canvas class="home-scene" id="homeScene" aria-hidden="true"></canvas>
+  <canvas class="route-canvas" id="routeCanvas" aria-hidden="true"></canvas>
   <div class="slides-track" id="track">
 
     <!-- ============ 01 COVER ============ -->
@@ -792,6 +809,7 @@
     };
   });
   slides.forEach(function(s, i){
+    s.setAttribute('data-move', ['up','right','scale','wipe','left','mask'][chId(i) % 6]);
     function chId(k){ return k === 0 ? 0 : k <= 3 ? 1 : k <= 6 ? 2 : k <= 12 ? 3 : k <= 14 ? 4 : k === 15 ? 5 : k === 16 ? 6 : k <= 18 ? 7 : 8; }
     if (i > 0 && chId(i) !== chId(i - 1)) s.setAttribute('data-edge', '1');
     var r = route[i], prev = route[Math.max(0, i - 1)];
@@ -1196,7 +1214,8 @@
     rPts = [];
     for (var i = 0; i < ROUTE_N; i++){
       var a = -Math.PI / 2 + i / ROUTE_N * Math.PI * 2;
-      rPts.push([rW * .5 + Math.cos(a) * rW * .43, rH * .5 + Math.sin(a) * rH * .40]);
+      var rr = 1 + Math.sin(i * 1.9) * .11 + Math.cos(i * .7) * .06;
+      rPts.push([rW * .5 + Math.cos(a) * rW * .43 * rr, rH * .5 + Math.sin(a) * rH * .40 * rr]);
     }
     rDraw(rProg, rCur);
   }
@@ -1216,7 +1235,7 @@
       routeCtx.beginPath();
       routeCtx.moveTo(p[0], p[1]);
       routeCtx.lineTo(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f);
-      routeCtx.strokeStyle = 'rgba(234,240,255,.16)';
+      routeCtx.strokeStyle = 'rgba(234,240,255,.105)';
       routeCtx.lineWidth = 1;
       routeCtx.stroke();
     }
@@ -1227,7 +1246,7 @@
       p = rPts[i];
       routeCtx.beginPath();
       routeCtx.arc(p[0], p[1], 1.3, 0, 6.283);
-      routeCtx.fillStyle = 'rgba(234,240,255,.55)';
+      routeCtx.fillStyle = 'rgba(234,240,255,.42)';
       routeCtx.fill();
     }
 
@@ -1251,23 +1270,18 @@
     if (lit >= ci + 1){
       p = rPts[ci];
       routeCtx.beginPath();
-      routeCtx.arc(p[0], p[1], 6.5, 0, 6.283);
+      routeCtx.arc(p[0], p[1], 5, 0, 6.283);
       routeCtx.strokeStyle = 'rgba(216,80,47,.42)';
       routeCtx.lineWidth = 1;
       routeCtx.stroke();
       routeCtx.beginPath();
-      routeCtx.arc(p[0], p[1], 2.1, 0, 6.283);
+      routeCtx.arc(p[0], p[1], 1.8, 0, 6.283);
       routeCtx.fillStyle = '#D8502F';
       routeCtx.shadowColor = 'rgba(216,80,47,.95)';
       routeCtx.shadowBlur = 12;
       routeCtx.fill();
       routeCtx.shadowBlur = 0;
 
-      var ang = Math.atan2(p[1] - rH * .5, p[0] - rW * .5);
-      routeCtx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
-      routeCtx.fillStyle = 'rgba(234,240,255,.42)';
-      routeCtx.textAlign = 'center';
-      routeCtx.fillText(pad(ci + 1), p[0] + Math.cos(ang) * 16, p[1] + Math.sin(ang) * 16 + 3);
     }
   }
 
@@ -1352,6 +1366,7 @@
     if (dk.scrollTop) dk.scrollTop = 0;
     if (dk.scrollLeft) dk.scrollLeft = 0;
     lastIndex = index;
+    routeTo(index);
     document.body.classList.toggle('on-home', index === 4);
     homeTarget = 0;
     if (railFill) railFill.style.height = ((index + 1) / total * 100) + '%';
@@ -1800,6 +1815,22 @@
 .intro-body.on-light .hud{color:#6b6862}
 .intro-body.on-light .hud-brand,.intro-body.on-light .hud-progress b{color:#1a1a1a}
 .intro-body.on-light .hud-bar{background:#B8432A}
+
+/* 逐章不同的入场，不再四页一轮 */
+.slide[data-move="right"] .reveal{transform:translateX(56px)}
+.slide[data-move="left"] .reveal{transform:translateX(-56px)}
+.slide[data-move="scale"] .reveal{transform:translateY(14px) scale(.972);filter:blur(7px);transition-duration:var(--dur-xl,1.2s)}
+.slide[data-move="wipe"] .reveal{transform:none;clip-path:inset(0 0 104% 0);transition:opacity var(--dur-lg) var(--ease),clip-path .95s var(--ease)}
+.slide[data-move="mask"] .reveal{transform:none;clip-path:polygon(0 0,0 0,0 100%,0 100%);transition:opacity .7s var(--ease),clip-path 1.15s cubic-bezier(.2,.72,.2,1)}
+.slide.is-active[data-move="right"] .reveal,
+.slide.is-active[data-move="left"] .reveal{transform:none}
+.slide.is-active[data-move="scale"] .reveal{transform:none;filter:none}
+.slide.is-active[data-move="wipe"] .reveal{clip-path:inset(0)}
+.slide.is-active[data-move="mask"] .reveal{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.slide.leaving[data-move] .reveal{transform:translateY(-14px);filter:none;clip-path:none;opacity:0}
+/* 最后一页：悬浮的纸，偏一度，但阴影收住 */
+.epi-sheet{left:7%;right:7%;top:9%;bottom:11%;transform:rotate(.4deg);box-shadow:0 26px 80px rgba(0,0,0,.38);transition:transform 2.2s cubic-bezier(.16,1,.3,1)}
+.slide.is-active .epi-sheet{transform:rotate(1deg)}
 @media (prefers-reduced-motion:reduce){
   .slide.is-active .slide-inner{animation:none}
   .slide.leaving .slide-inner{transition:none}
