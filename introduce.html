@@ -61,8 +61,7 @@
 
 /* ---- 23 返场：同一张模板，偏一度 ---- */
 .epilogue{padding:0}
-.epi-sheet{position:absolute;left:6%;right:6%;top:8%;bottom:10%;background:#F2F0EA;color:#1A1A1A;display:flex;align-items:center;justify-content:center;transform:rotate(.35deg);transform-origin:50% 50%;box-shadow:0 40px 130px rgba(0,0,0,.5);transition:transform 2.4s cubic-bezier(.16,1,.3,1)}
-.slide.is-active .epi-sheet{transform:rotate(1deg)}
+.epi-sheet{position:absolute;inset:0;background:#F2F0EA;color:#1A1A1A;display:flex;align-items:center;justify-content:center}
 .epi-inner{width:min(880px,84vw);position:relative}
 .epi-title{font-family:"Times New Roman",SimSun,serif;font-weight:700;font-size:clamp(40px,5.4vw,68px);line-height:1.08;color:#1F3864;margin:0 0 10px}
 .epi-sub{font-family:Arial,Helvetica,sans-serif;font-size:clamp(13px,1.2vw,16px);color:#3a3a3a;margin:0 0 28px}
@@ -112,7 +111,6 @@
     <div class="sky-veil"></div>
   </div>
   <canvas class="home-scene" id="homeScene" aria-hidden="true"></canvas>
-  <canvas class="route-canvas" id="routeCanvas" aria-hidden="true"></canvas>
   <div class="slides-track" id="track">
 
     <!-- ============ 01 COVER ============ -->
@@ -794,7 +792,6 @@
     };
   });
   slides.forEach(function(s, i){
-    s.setAttribute('data-move', ['up','right','scale','wipe'][i % 4]);
     function chId(k){ return k === 0 ? 0 : k <= 3 ? 1 : k <= 6 ? 2 : k <= 12 ? 3 : k <= 14 ? 4 : k === 15 ? 5 : k === 16 ? 6 : k <= 18 ? 7 : 8; }
     if (i > 0 && chId(i) !== chId(i - 1)) s.setAttribute('data-edge', '1');
     var r = route[i], prev = route[Math.max(0, i - 1)];
@@ -1355,10 +1352,10 @@
     if (dk.scrollTop) dk.scrollTop = 0;
     if (dk.scrollLeft) dk.scrollLeft = 0;
     lastIndex = index;
-    routeTo(index);
     document.body.classList.toggle('on-home', index === 4);
     homeTarget = 0;
     if (railFill) railFill.style.height = ((index + 1) / total * 100) + '%';
+    document.body.classList.toggle('on-light', slides[index].classList.contains('epilogue'));
     document.body.classList.toggle('is-ending', index === total - 1);
     var nextCur = pad(index + 1);
     if (cur.textContent !== nextCur){
@@ -1788,19 +1785,8 @@
 
 <style>
 /* ---- 动效层：逐页入场、纸面转场、里程表、进度轨 ---- */
-.slide[data-move="right"] .reveal{transform:translateX(52px)}
-.slide[data-move="scale"] .reveal{transform:translateY(16px) scale(.975);filter:blur(6px)}
-.slide[data-move="scale"] .reveal{transition:opacity var(--dur-lg) var(--ease),transform var(--dur-lg) var(--ease),filter var(--dur-lg) var(--ease)}
-.slide[data-move="wipe"] .reveal{transform:none;clip-path:inset(0 0 104% 0)}
-.slide[data-move="wipe"] .reveal{transition:opacity var(--dur-lg) var(--ease),clip-path var(--dur-lg) var(--ease)}
-.slide.is-active[data-move="right"] .reveal,
-.slide.is-active[data-move="scale"] .reveal{transform:none;filter:none}
-.slide.is-active[data-move="wipe"] .reveal{clip-path:inset(0)}
-.slide.leaving[data-move] .reveal{transform:translateY(-14px);filter:none;clip-path:none;opacity:0}
 .slide-inner{backface-visibility:hidden;will-change:transform,opacity}
-.slide.is-active .slide-inner{animation:sheetPush .9s cubic-bezier(.2,.72,.2,1) both}
 .slide.is-active[data-edge="1"] .slide-inner{animation-name:sheetFold;animation-duration:1.05s}
-.slide.leaving .slide-inner{transform:translateX(-24px);opacity:0;transition:transform .7s cubic-bezier(.6,0,.2,1),opacity .5s var(--ease)}
 .slide.leaving[data-edge="1"] .slide-inner{transform:perspective(1200px) rotateY(-7deg) translateX(-2%)}
 @keyframes sheetPush{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 @keyframes sheetFold{from{transform:perspective(1200px) rotateY(8deg) translateX(3%);opacity:0}to{transform:none;opacity:1}}
@@ -1809,6 +1795,11 @@
 .rail i{position:absolute;left:-2px;width:5px;height:1px;background:var(--line)}
 .hud-progress b{display:inline-block;transition:transform .3s var(--ease),opacity .3s var(--ease)}
 .hud-progress b.roll{transform:translateY(-.55em);opacity:0}
+
+/* 最后一页是纸面，HUD 反过来用深色 */
+.intro-body.on-light .hud{color:#6b6862}
+.intro-body.on-light .hud-brand,.intro-body.on-light .hud-progress b{color:#1a1a1a}
+.intro-body.on-light .hud-bar{background:#B8432A}
 @media (prefers-reduced-motion:reduce){
   .slide.is-active .slide-inner{animation:none}
   .slide.leaving .slide-inner{transition:none}
