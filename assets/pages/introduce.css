@@ -121,6 +121,8 @@ html,body{margin:0;padding:0}
   height:1px;background:var(--line-soft);
 }
 .hud-brand{color:var(--fg-soft)}
+.hud-brand em{font-style:normal;color:var(--muted);margin-left:10px;letter-spacing:.14em}
+.hud-brand em::before{content:"/";color:var(--line);margin-right:10px}
 .hud-progress b{color:var(--fg);font-weight:500}
 .hud-progress i{font-style:normal;color:var(--muted);margin:0 4px}
 .hud-bar{position:absolute;left:0;top:0;height:1px;background:var(--accent);width:0;transition:width var(--dur-md) var(--ease)}
@@ -463,7 +465,7 @@ html,body{margin:0;padding:0}
 .site-portal{
   display:block;width:min(480px,90vw);margin-top:clamp(26px,4vh,44px);
   text-align:left;border:1px solid rgba(239,235,226,.28);border-radius:6px;overflow:hidden;
-  background:rgba(7,9,14,.8);
+  background:rgba(7,9,14,.8);text-decoration:none;color:inherit;
   transition:border-color .35s var(--ease),transform .35s var(--ease);
 }
 .site-portal:hover{border-color:var(--accent);transform:translateY(-2px)}
