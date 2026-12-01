@@ -20,6 +20,9 @@
 .slides-track{position:absolute;inset:0;z-index:2;transform-style:preserve-3d;will-change:transform}
 /* 贯穿 22 页的星路：随翻页逐段点亮，停在空间里不跟着页面动 */
 .route-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:.9}
+/* 家乡章：一整片会转的等高线地形，九页共用同一个物体 */
+.home-scene{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
+.intro-body.on-home .home-scene{opacity:1}
 .slide{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,visibility .55s}
 .slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:3}
 .slide.is-leaving{opacity:0;visibility:visible;z-index:2;transition-duration:.32s}
@@ -108,6 +111,7 @@
     <canvas class="sky-canvas" id="skyCanvas"></canvas>
     <div class="sky-veil"></div>
   </div>
+  <canvas class="home-scene" id="homeScene" aria-hidden="true"></canvas>
   <canvas class="route-canvas" id="routeCanvas" aria-hidden="true"></canvas>
   <div class="slides-track" id="track">
 
@@ -1052,6 +1056,113 @@
   var m = /^#s(\d+)$/.exec(location.hash);
   if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= total) index = n - 1; }
 
+  /* 家乡章的一整片地形：相机缓慢绕行，九页共用同一个物体 */
+  var homeTarget = 0, homeCur = 0;
+  (function homeScene(){
+    var cv = document.getElementById('homeScene');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var W = 0, H = 0, t0 = 0, last = 0;
+
+    function resize(){
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(1, window.innerWidth);
+      H = Math.max(1, window.innerHeight);
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px';
+      cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function height(u, v){
+      var dx = u - .5, dy = v - .5;
+      return Math.exp(-(dx * dx + dy * dy) * 7) * .95 +
+             Math.sin(u * 7.5) * Math.cos(v * 6.4) * .17 +
+             Math.sin((u + v) * 11) * .05;
+    }
+
+    function project(x, y, z, yaw, focal){
+      var cy = Math.cos(yaw), sy = Math.sin(yaw);
+      var X = x * cy - z * sy;
+      var Z = x * sy + z * cy;
+      var cp = Math.cos(.95), sp = Math.sin(.95);
+      var Y = y * cp + Z * sp;
+      var D = (-y * sp + Z * cp) + 3.1;
+      var f = focal / Math.max(.6, D);
+      return [W * .64 + X * f, H * .58 - Y * f];
+    }
+
+    function draw(now){
+      if (!t0) t0 = now;
+      var t = (now - t0) / 1000;
+      homeCur += (homeTarget - homeCur) * .05;
+      if (!document.body.classList.contains('on-home')) return;
+
+      ctx.clearRect(0, 0, W, H);
+      var yaw = -.5 + t * .03;
+      var focal = Math.min(W, H) * .92;
+      var i, j, u, v, p, h;
+
+      for (j = 0; j <= 26; j++){
+        v = j / 26;
+        ctx.beginPath();
+        for (i = 0; i <= 60; i++){
+          u = i / 60;
+          h = height(u, v);
+          p = project((u - .5) * 2.6, h * .55 - .35, (v - .5) * 2.6, yaw, focal);
+          if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+        }
+        ctx.strokeStyle = j % 4 === 0 ? 'rgba(236,240,255,.13)' : 'rgba(236,240,255,.075)';
+        ctx.lineWidth = .9;
+        ctx.stroke();
+      }
+
+      for (i = 0; i <= 14; i++){
+        u = i / 14;
+        ctx.beginPath();
+        for (j = 0; j <= 40; j++){
+          v = j / 40;
+          h = height(u, v);
+          p = project((u - .5) * 2.6, h * .55 - .35, (v - .5) * 2.6, yaw, focal);
+          if (j === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+        }
+        ctx.strokeStyle = 'rgba(236,240,255,.055)';
+        ctx.lineWidth = .9;
+        ctx.stroke();
+      }
+
+      /* 扶风：一个点，一束光 */
+      var base = project(0, -.35, 0, yaw, focal);
+      var top = project(0, height(.5, .5) * .55 + .85, 0, yaw, focal);
+      var g = ctx.createLinearGradient(base[0], base[1], top[0], top[1]);
+      g.addColorStop(0, 'rgba(216,80,47,0)');
+      g.addColorStop(.7, 'rgba(216,80,47,.16)');
+      g.addColorStop(1, 'rgba(216,80,47,.4)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(base[0], base[1]); ctx.lineTo(top[0], top[1]); ctx.stroke();
+
+      var pulse = .6 + .4 * Math.sin(t * 1.6);
+      ctx.beginPath();
+      ctx.arc(top[0], top[1], 2.2, 0, 6.283);
+      ctx.fillStyle = 'rgba(216,80,47,' + (.55 + .35 * pulse).toFixed(2) + ')';
+      ctx.shadowColor = 'rgba(216,80,47,.9)';
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    function loop(now){
+      if (now - last > 45){ last = now; draw(now); }
+      requestAnimationFrame(loop);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(loop);
+  })();
+
   /* 一条真正的星路：22 个坐标随讲解逐段点亮；结尾星图就是它放大后的样子 */
   var routeCv = document.getElementById('routeCanvas');
   var routeCtx = routeCv ? routeCv.getContext('2d') : null;
@@ -1230,6 +1341,8 @@
     if (dk.scrollLeft) dk.scrollLeft = 0;
     lastIndex = index;
     routeTo(index);
+    document.body.classList.toggle('on-home', index === 4);
+    homeTarget = 0;
     document.body.classList.toggle('is-ending', index === total - 1);
     cur.textContent = pad(index + 1);
     hudBar.style.width = ((index + 1) / total * 100) + '%';
