@@ -17,7 +17,9 @@
 <style>
 /* 星轨航线：22 页停在同一条景深轴上，只有远近与位移，整屏永不旋转——文字始终水平 */
 .deck{position:fixed;inset:0;overflow:hidden;z-index:1;perspective:1300px;perspective-origin:calc(50% + var(--px,0px)) calc(50% + var(--py,0px))}
-.slides-track{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.slides-track{position:absolute;inset:0;z-index:2;transform-style:preserve-3d;will-change:transform}
+/* 贯穿 22 页的星路：随翻页逐段点亮，停在空间里不跟着页面动 */
+.route-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:.9}
 .slide{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,visibility .55s}
 .slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:3}
 .slide.is-leaving{opacity:0;visibility:visible;z-index:2;transition-duration:.32s}
@@ -106,6 +108,7 @@
     <canvas class="sky-canvas" id="skyCanvas"></canvas>
     <div class="sky-veil"></div>
   </div>
+  <canvas class="route-canvas" id="routeCanvas" aria-hidden="true"></canvas>
   <div class="slides-track" id="track">
 
     <!-- ============ 01 COVER ============ -->
@@ -1049,6 +1052,133 @@
   var m = /^#s(\d+)$/.exec(location.hash);
   if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= total) index = n - 1; }
 
+  /* 一条真正的星路：22 个坐标随讲解逐段点亮；结尾星图就是它放大后的样子 */
+  var routeCv = document.getElementById('routeCanvas');
+  var routeCtx = routeCv ? routeCv.getContext('2d') : null;
+  var ROUTE_N = 22;
+  var rPts = [], rW = 0, rH = 0;
+  var rLit = 1, rProg = 1, rCur = 0;
+  var rRaf = 0, rStart = 0, rFrom = 1, rTo = 1, rDur = 0;
+
+  function rLayout(){
+    if (!routeCtx) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    rW = Math.max(1, window.innerWidth);
+    rH = Math.max(1, window.innerHeight);
+    routeCv.width = Math.round(rW * dpr);
+    routeCv.height = Math.round(rH * dpr);
+    routeCv.style.width = rW + 'px';
+    routeCv.style.height = rH + 'px';
+    routeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rPts = [];
+    for (var i = 0; i < ROUTE_N; i++){
+      var a = -Math.PI / 2 + i / ROUTE_N * Math.PI * 2;
+      rPts.push([rW * .5 + Math.cos(a) * rW * .43, rH * .5 + Math.sin(a) * rH * .40]);
+    }
+    rDraw(rProg, rCur);
+  }
+
+  function rDraw(prog, cur){
+    if (!routeCtx) return;
+    routeCtx.clearRect(0, 0, rW, rH);
+    var lit = Math.max(1, Math.min(ROUTE_N, prog));
+    var i, p, q, f;
+
+    /* 已经走过的线段 */
+    for (i = 1; i < ROUTE_N; i++){
+      f = lit - i;
+      if (f <= 0) break;
+      if (f > 1) f = 1;
+      p = rPts[i - 1]; q = rPts[i];
+      routeCtx.beginPath();
+      routeCtx.moveTo(p[0], p[1]);
+      routeCtx.lineTo(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f);
+      routeCtx.strokeStyle = 'rgba(234,240,255,.16)';
+      routeCtx.lineWidth = 1;
+      routeCtx.stroke();
+    }
+
+    /* 点亮的坐标 */
+    for (i = 0; i < ROUTE_N; i++){
+      if (lit < i + 1) break;
+      p = rPts[i];
+      routeCtx.beginPath();
+      routeCtx.arc(p[0], p[1], 1.3, 0, 6.283);
+      routeCtx.fillStyle = 'rgba(234,240,255,.55)';
+      routeCtx.fill();
+    }
+
+    /* 正在生长的笔尖 */
+    var fl = Math.floor(lit), frac = lit - fl;
+    if (frac > .01 && fl < ROUTE_N){
+      p = rPts[fl - 1]; q = rPts[fl];
+      var hx = p[0] + (q[0] - p[0]) * frac;
+      var hy = p[1] + (q[1] - p[1]) * frac;
+      routeCtx.beginPath();
+      routeCtx.arc(hx, hy, 2.4, 0, 6.283);
+      routeCtx.fillStyle = 'rgba(216,80,47,.9)';
+      routeCtx.shadowColor = 'rgba(216,80,47,.9)';
+      routeCtx.shadowBlur = 14;
+      routeCtx.fill();
+      routeCtx.shadowBlur = 0;
+    }
+
+    /* 当前页所在的那颗星 */
+    var ci = Math.max(0, Math.min(ROUTE_N - 1, cur));
+    if (lit >= ci + 1){
+      p = rPts[ci];
+      routeCtx.beginPath();
+      routeCtx.arc(p[0], p[1], 6.5, 0, 6.283);
+      routeCtx.strokeStyle = 'rgba(216,80,47,.42)';
+      routeCtx.lineWidth = 1;
+      routeCtx.stroke();
+      routeCtx.beginPath();
+      routeCtx.arc(p[0], p[1], 2.1, 0, 6.283);
+      routeCtx.fillStyle = '#D8502F';
+      routeCtx.shadowColor = 'rgba(216,80,47,.95)';
+      routeCtx.shadowBlur = 12;
+      routeCtx.fill();
+      routeCtx.shadowBlur = 0;
+
+      var ang = Math.atan2(p[1] - rH * .5, p[0] - rW * .5);
+      routeCtx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+      routeCtx.fillStyle = 'rgba(234,240,255,.42)';
+      routeCtx.textAlign = 'center';
+      routeCtx.fillText(pad(ci + 1), p[0] + Math.cos(ang) * 16, p[1] + Math.sin(ang) * 16 + 3);
+    }
+  }
+
+  function rStep(now){
+    if (!rStart) rStart = now;
+    var t = Math.min(1, (now - rStart) / rDur);
+    var e = 1 - Math.pow(1 - t, 3);
+    rProg = rFrom + (rTo - rFrom) * e;
+    rDraw(rProg, rCur);
+    if (t < 1) rRaf = requestAnimationFrame(rStep);
+  }
+
+  function routeTo(i){
+    rCur = Math.max(0, Math.min(ROUTE_N - 1, i));
+    var target = Math.min(ROUTE_N, i + 1);
+    if (target > rLit){
+      rFrom = rProg;
+      rTo = target;
+      rLit = target;
+      if (reduce){ rProg = rTo; rDraw(rProg, rCur); return; }
+      rDur = 420 + (rTo - rFrom) * 140;
+      rStart = 0;
+      cancelAnimationFrame(rRaf);
+      rRaf = requestAnimationFrame(rStep);
+    } else {
+      rDraw(rProg, rCur);
+    }
+  }
+
+  if (routeCtx){
+    rLayout();
+    window.addEventListener('resize', rLayout);
+  }
+
   /* 结尾星图：22 个坐标绕成一圈，像一条走完的星路 */
   (function buildEndingMap(){
     var svg = document.getElementById('endingMap');
@@ -1099,6 +1229,7 @@
     if (dk.scrollTop) dk.scrollTop = 0;
     if (dk.scrollLeft) dk.scrollLeft = 0;
     lastIndex = index;
+    routeTo(index);
     document.body.classList.toggle('is-ending', index === total - 1);
     cur.textContent = pad(index + 1);
     hudBar.style.width = ((index + 1) / total * 100) + '%';
