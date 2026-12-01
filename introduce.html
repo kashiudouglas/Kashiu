@@ -765,7 +765,7 @@
 
   /* ---- 航线：22 页停在同一条景深轴上，翻页 = 镜头推过去 ----
      只做位移与远近，不旋转整屏；每一章有自己的时长、缓动、焦点和起手位置 */
-  var ROUTE_Z = 380;
+  var ROUTE_Z = 520;
   function routeMeta(i){
     if (i === 0)  return { dur: 2.2,  ease: 'inout', side: 0,   lift: -70, focus: 10 };
     if (i <= 3)   return { dur: 1.5,  ease: 'sine',  side: -90, lift: 0,   focus: 9  };
@@ -780,10 +780,10 @@
   }
   var route = slides.map(function(_, i){
     var meta = routeMeta(i);
-    var x = Math.sin(i * .62) * 70 + meta.side;
-    var y = Math.cos(i * .5) * 34 + meta.lift;
+    var x = Math.sin(i * .62) * 110 + meta.side;
+    var y = Math.cos(i * .5) * 52 + meta.lift;
     /* 每一页在空间里有自己的朝向：飞行中能看见相邻页的侧面，落位时镜头正对它 */
-    var ry = Math.sin(i * 1.02) * 12.5 + x / 220 * 3;
+    var ry = Math.sin(i * 1.02) * 15 + x / 220 * 3;
     var rx = Math.cos(i * .83) * 3.6;
     ry = Math.max(-14, Math.min(14, ry));
     rx = Math.max(-4.5, Math.min(4.5, rx));
@@ -1787,34 +1787,7 @@
 </script>
 
 <style>
-/* ---- 纸质编辑风：白底、细线、大字号层级 ---- */
-.intro-body{
-  --bg:#F2F0EA; --bg-rgb:242,240,234;
-  --surface:#E8E5DD; --surface-2:#EDEAE2;
-  --fg:#141311; --fg-soft:rgba(20,19,17,.74); --dim:#6C675F; --muted:#7A756C;
-  --line:rgba(20,19,17,.16); --line-soft:rgba(20,19,17,.08);
-  --field-bg:rgba(20,19,17,.035);
-  --accent:#B8432A; --accent-rgb:184,67,42;
-  --nav-bg:rgba(242,240,234,.82);
-  --shadow-deep:rgba(20,19,17,.18);
-  background:var(--bg); color:var(--fg);
-}
-.intro-body .sky,.intro-body .route-canvas,.intro-body .home-scene,
-.intro-body .sky-anchor,.intro-body .grain{display:none}
-.intro-body .ww-card,.intro-body .ht-photo,.intro-body .art-frame,
-.intro-body .temple-photo,.intro-body .h-photo{border-radius:0;box-shadow:none;border:1px solid var(--line)}
-.intro-body .epi-sheet{background:#161513;box-shadow:0 30px 90px rgba(20,19,17,.3)}
-.intro-body .epi-title{color:#F2F0EA}
-.intro-body .epi-sub{color:rgba(242,240,234,.72)}
-.intro-body .epi-list{color:rgba(242,240,234,.78)}
-.intro-body .epi-sheet .di-kicker{color:rgba(242,240,234,.45)}
-.intro-body .deck-intro::before{background:#F2F0EA}
-
-.intro-body .ring-detail,.intro-body .danmaku{background:rgba(242,240,234,.86)}
-.intro-body .mini-back{background:rgba(242,240,234,.9)}
-.intro-body .deck-intro::before{background:#FBFAF6}
-
-/* ---- 逐页不同的入场 + 贯穿全场的进度轨 ---- */
+/* ---- 动效层：逐页入场、纸面转场、里程表、进度轨 ---- */
 .slide[data-move="right"] .reveal{transform:translateX(52px)}
 .slide[data-move="scale"] .reveal{transform:translateY(16px) scale(.975);filter:blur(6px)}
 .slide[data-move="scale"] .reveal{transition:opacity var(--dur-lg) var(--ease),transform var(--dur-lg) var(--ease),filter var(--dur-lg) var(--ease)}
@@ -1824,31 +1797,18 @@
 .slide.is-active[data-move="scale"] .reveal{transform:none;filter:none}
 .slide.is-active[data-move="wipe"] .reveal{clip-path:inset(0)}
 .slide.leaving[data-move] .reveal{transform:translateY(-14px);filter:none;clip-path:none;opacity:0}
-.rail{position:fixed;right:clamp(18px,2.2vw,30px);top:20vh;bottom:20vh;width:1px;background:var(--line);z-index:45;pointer-events:none}
-.rail-fill{position:absolute;left:0;top:0;width:1px;height:0;background:var(--accent);transition:height 1s var(--ease)}
-.rail i{position:absolute;left:-2px;width:5px;height:1px;background:var(--line)}
-
-/* 页码像里程表一样翻上去（Odometer Stepper 的做法） */
-.hud-progress b{display:inline-block;transition:transform .3s var(--ease),opacity .3s var(--ease)}
-.hud-progress b.roll{transform:translateY(-.55em);opacity:0}
-
-/* ---- 纸面转场：动的是内容这一张纸，不动镜头航线 ---- */
 .slide-inner{backface-visibility:hidden;will-change:transform,opacity}
 .slide.is-active .slide-inner{animation:sheetPush .9s cubic-bezier(.2,.72,.2,1) both}
 .slide.is-active[data-edge="1"] .slide-inner{animation-name:sheetFold;animation-duration:1.05s}
-.slide.leaving .slide-inner{
-  transform:translateX(-24px);opacity:0;
-  transition:transform .7s cubic-bezier(.6,0,.2,1),opacity .5s var(--ease);
-}
+.slide.leaving .slide-inner{transform:translateX(-24px);opacity:0;transition:transform .7s cubic-bezier(.6,0,.2,1),opacity .5s var(--ease)}
 .slide.leaving[data-edge="1"] .slide-inner{transform:perspective(1200px) rotateY(-7deg) translateX(-2%)}
-@keyframes sheetPush{
-  from{transform:translateX(30px);opacity:0}
-  to{transform:none;opacity:1}
-}
-@keyframes sheetFold{
-  from{transform:perspective(1200px) rotateY(8deg) translateX(3%);opacity:0}
-  to{transform:none;opacity:1}
-}
+@keyframes sheetPush{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sheetFold{from{transform:perspective(1200px) rotateY(8deg) translateX(3%);opacity:0}to{transform:none;opacity:1}}
+.rail{position:fixed;right:clamp(18px,2.2vw,30px);top:20vh;bottom:20vh;width:1px;background:var(--line);z-index:45;pointer-events:none}
+.rail-fill{position:absolute;left:0;top:0;width:1px;height:0;background:var(--accent);transition:height 1s var(--ease)}
+.rail i{position:absolute;left:-2px;width:5px;height:1px;background:var(--line)}
+.hud-progress b{display:inline-block;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+.hud-progress b.roll{transform:translateY(-.55em);opacity:0}
 @media (prefers-reduced-motion:reduce){
   .slide.is-active .slide-inner{animation:none}
   .slide.leaving .slide-inner{transition:none}
